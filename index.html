@@ -1047,7 +1047,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
     const km = distanciaAtualKm;
     const limiteGratis = assinante.checked ? 20 : 10;
     const kmAcima = Math.max(0, km - limiteGratis);
-    const taxa = Math.ceil(kmAcima - 1e-9) * 2.00;
+    const taxa = Math.ceil(kmAcima - 1e-9) * 2.30;
     const distanciaTexto = km.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km';
     resultadoDist.innerHTML =
       '<p><strong>Distância ' + (distanciaEstimada ? 'estimada' : 'pela rota') + ':</strong> ' + distanciaTexto + '</p>' +
