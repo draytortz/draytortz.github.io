@@ -162,7 +162,7 @@ body{background-color:#100d09!important;background-image:radial-gradient(ellipse
 :root{--ouro-claro:#e5b96e;--linha:#8c673555}
 ::selection{background:#c9a24b;color:#17120d}
 :focus-visible{outline:2px solid var(--ouro-claro);outline-offset:3px}
-.cabecalho-catalogo{position:sticky;top:0;z-index:60;max-width:none!important;margin:0!important;padding:12px clamp(14px,4vw,36px)!important;background:rgba(16,13,9,.93);backdrop-filter:blur(10px)}
+.cabecalho-catalogo{position:sticky;top:0;z-index:60;max-width:none!important;margin:0!important;padding:12px clamp(14px,4vw,36px)!important;background:rgba(16,13,9,.93);}
 .cabecalho-catalogo .acoes-catalogo{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .cabecalho-catalogo a{min-height:44px;display:inline-flex;align-items:center}
 .cabecalho-catalogo a.agendar-catalogo{background:#c9a24b!important;color:#17120d!important;font-weight:750;border-color:#c9a24b!important}
@@ -182,7 +182,7 @@ body{background-color:#100d09!important;background-image:radial-gradient(ellipse
   .cabecalho-catalogo .marca{font-size:1.05rem!important}
   .cabecalho-catalogo a{padding:8px 10px!important;font-size:.9rem}
   .galeria-feminina{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  .cta-fixo{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(16,13,9,.94);backdrop-filter:blur(10px);border-top:1px solid var(--linha)}
+  .cta-fixo{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(16,13,9,.94);border-top:1px solid var(--linha)}
   .cta-fixo a{flex:1;text-align:center;text-decoration:none;font-weight:750;padding:15px 8px;border-radius:4px;min-height:52px}
   .cta-fixo .principal{background:#c9a24b;color:#17120d}
   .cta-fixo .secundario{border:1px solid #c9a24b;color:var(--ouro-claro)}
@@ -324,7 +324,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
   const cores = ['201,162,75', '229,185,110', '243,234,216', '138,106,42'];
   let largura, altura;
   const ajustar = () => {
-    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const dpr = 1;
     largura = innerWidth; altura = innerHeight;
     tela.width = largura * dpr; tela.height = altura * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -339,7 +339,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
   let corAtual = 0;
 
   const soltarGota = (x, y, forca) => {
-    if (gotas.length > 140) gotas.shift();
+    if (gotas.length > 55) gotas.shift();
     gotas.push({
       x, y,
       vx: (Math.random() - .5) * .7,
@@ -352,7 +352,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
   };
   const soltarFogos = (x, y, quantidade, forca) => {
     for (let i = 0; i < quantidade; i++) {
-      if (faiscas.length > 260) faiscas.shift();
+      if (faiscas.length > 130) faiscas.shift();
       const angulo = Math.random() * 6.283;
       const velocidade = (.6 + Math.random() * 2.6) * forca;
       faiscas.push({
@@ -366,7 +366,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
     }
   };
   const soltarOnda = (x, y) => {
-    soltarFogos(x, y, 42, 1.25);
+    soltarFogos(x, y, 26, 1.25);
     ondas.push({ x, y, raio: 6, vida: 1, cor: cores[corAtual % cores.length] });
     corAtual++;
     for (let i = 0; i < 10; i++) soltarGota(x + (Math.random() - .5) * 30, y + (Math.random() - .5) * 30, 1.3);

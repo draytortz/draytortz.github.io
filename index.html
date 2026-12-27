@@ -167,7 +167,7 @@ body{font-size:1.02rem}
 .pular:focus{left:12px;top:12px}
 
 /* Barra de navegação fixa */
-.barra{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:18px;padding:10px clamp(14px,4vw,36px);background:rgba(16,13,9,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--linha)}
+.barra{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:18px;padding:10px clamp(14px,4vw,36px);background:rgba(16,13,9,.92);border-bottom:1px solid var(--linha)}
 .barra .marca{font-family:Georgia,serif;letter-spacing:.22em;text-transform:uppercase;color:var(--papel);text-decoration:none;font-size:.95rem;white-space:nowrap}
 .barra .marca b{color:var(--ouro);font-weight:400}
 .barra nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
@@ -259,7 +259,7 @@ section h2{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.12;margin-bottom:14p
   body{padding-bottom:78px}
   .barra .marca{display:none}
   .barra nav{margin-left:0}
-  .cta-fixo{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(16,13,9,.94);backdrop-filter:blur(10px);border-top:1px solid var(--linha);transition:transform .25s ease,opacity .25s ease}
+  .cta-fixo{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(16,13,9,.94);border-top:1px solid var(--linha);transition:transform .25s ease,opacity .25s ease}
   .cta-fixo a{flex:1;text-align:center;text-decoration:none;font-weight:750;padding:15px 8px;border-radius:4px;min-height:52px}
   .cta-fixo .principal{background:var(--ouro);color:#17120d}
   .cta-fixo .secundario{border:1px solid var(--ouro);color:var(--ouro-claro)}
@@ -405,16 +405,20 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
 .mapa-embutido{transform-origin:0 0;will-change:transform;touch-action:none}
 .mapa-embutido .ponto-bairro{fill:#c9a24b;stroke:#141414;stroke-width:2.2;opacity:.92}
 .mapa-embutido .ponto-bairro:hover,.mapa-embutido .ponto-bairro.destaque,.mapa-embutido .ponto-bairro.acesso{fill:#f3ead8;stroke:#c9a24b}
-.mapa-dica{left:14px;bottom:14px;background:rgba(16,14,11,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(201,162,75,.5);border-radius:999px;padding:9px 16px;font-weight:650;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.mapa-zoom{right:14px;top:14px;gap:0;background:rgba(16,14,11,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(201,162,75,.5);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.mapa-dica{left:14px;bottom:14px;background:rgba(16,14,11,.88);border:1px solid rgba(201,162,75,.5);border-radius:999px;padding:9px 16px;font-weight:650;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.mapa-zoom{right:14px;top:14px;gap:0;background:rgba(16,14,11,.88);border:1px solid rgba(201,162,75,.5);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .mapa-zoom button{width:44px;height:44px;background:transparent;color:#f3ead8;border:0;border-radius:0;font-size:1.35rem}
 .mapa-zoom button+button{border-top:1px solid rgba(201,162,75,.35)}
 .mapa-zoom button:hover{background:rgba(201,162,75,.25);color:#fff}
-.mapa-camadas{position:absolute;left:14px;top:14px;z-index:3;display:flex;background:rgba(16,14,11,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(201,162,75,.5);border-radius:999px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.mapa-camadas{position:absolute;left:14px;top:14px;z-index:3;display:flex;background:rgba(16,14,11,.88);border:1px solid rgba(201,162,75,.5);border-radius:999px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .mapa-camadas button{background:transparent;color:#d7d0c5;border:0;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
 .mapa-camadas button.ativo{background:#c9a24b;color:#17120d}
-.mapa-recentrar{position:absolute;right:14px;bottom:14px;z-index:3;width:44px;height:44px;border-radius:50%;background:rgba(16,14,11,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(201,162,75,.5);color:#f3ead8;font-size:1.15rem;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.mapa-recentrar{position:absolute;right:14px;bottom:14px;z-index:3;width:44px;height:44px;border-radius:50%;background:rgba(16,14,11,.88);border:1px solid rgba(201,162,75,.5);color:#f3ead8;font-size:1.15rem;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .mapa-recentrar:hover{background:rgba(201,162,75,.3)}
+</style>
+<style id="mapa-performance">
+.google-rota{contain:strict}
+.mapa-embutido{transform:translateZ(0);backface-visibility:hidden}
 </style>
 </head>
 <body>
@@ -1032,7 +1036,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
       botaoHorarios.setAttribute('aria-disabled', longe ? 'true' : 'false');
       botaoHorarios.textContent = longe ? 'Próximo horário indisponível' : 'Ver horários livres';
     }
-    const limiteGratis = assinante.checked ? 20 : 10;
+    const limiteGratis = assinante.checked ? 10 : 5;
     const kmAcima = Math.max(0, km - limiteGratis);
     const taxa = Math.ceil(kmAcima - 1e-9) * 6.00;
     const distanciaTexto = km.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km';
@@ -1366,7 +1370,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
   const cores = ['201,162,75', '229,185,110', '243,234,216', '138,106,42'];
   let largura, altura;
   const ajustar = () => {
-    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const dpr = 1;
     largura = innerWidth; altura = innerHeight;
     tela.width = largura * dpr; tela.height = altura * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1381,7 +1385,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
   let corAtual = 0;
 
   const soltarGota = (x, y, forca) => {
-    if (gotas.length > 140) gotas.shift();
+    if (gotas.length > 55) gotas.shift();
     gotas.push({
       x, y,
       vx: (Math.random() - .5) * .7,
@@ -1394,7 +1398,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
   };
   const soltarFogos = (x, y, quantidade, forca) => {
     for (let i = 0; i < quantidade; i++) {
-      if (faiscas.length > 260) faiscas.shift();
+      if (faiscas.length > 130) faiscas.shift();
       const angulo = Math.random() * 6.283;
       const velocidade = (.6 + Math.random() * 2.6) * forca;
       faiscas.push({
@@ -1408,7 +1412,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
     }
   };
   const soltarOnda = (x, y) => {
-    soltarFogos(x, y, 42, 1.25);
+    soltarFogos(x, y, 26, 1.25);
     ondas.push({ x, y, raio: 6, vida: 1, cor: cores[corAtual % cores.length] });
     corAtual++;
     for (let i = 0; i < 10; i++) soltarGota(x + (Math.random() - .5) * 30, y + (Math.random() - .5) * 30, 1.3);
