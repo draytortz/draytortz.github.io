@@ -1629,5 +1629,187 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
   addEventListener('resize', aplicar);
 })();
 </script>
+
+<style id="mapa-uber-css">
+#google-rota{position:relative;height:430px;overflow:hidden;border-radius:14px}
+#mapa-miniatura{display:none}
+#mapa-uber{position:absolute;inset:0;z-index:1;overflow:hidden;cursor:grab;touch-action:none;background:#e9e4d6}
+#mapa-uber:active{cursor:grabbing}
+#mapa-uber .tile{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none}
+#mapa-uber .sobre{position:absolute;inset:0;z-index:2;pointer-events:none}
+#google-rota .mapa-camadas,#google-rota .mapa-zoom,#google-rota .mapa-recentrar{z-index:5}
+#mapa-uber .atribuicao{position:absolute;right:6px;bottom:4px;z-index:3;font:10px Arial,sans-serif;color:#5a5344;background:rgba(255,255,255,.65);padding:1px 5px;border-radius:3px;pointer-events:none}
+</style>
+<script id="mapa-uber">
+(function(){
+  var caixa=document.getElementById('google-rota'); if(!caixa) return;
+  var mapa=document.createElement('div'); mapa.id='mapa-uber';
+  mapa.setAttribute('role','application');
+  mapa.setAttribute('aria-label','Mapa interativo. Arraste para navegar, use a roda do mouse ou pinça para aproximar e toque para calcular o deslocamento.');
+  caixa.insertBefore(mapa, caixa.firstChild);
+  var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','sobre'); mapa.appendChild(svg);
+  var atr=document.createElement('div'); atr.className='atribuicao';
+  atr.textContent='Mapa: Esri, OpenStreetMap'; mapa.appendChild(atr);
+
+  var ORIGEM={lat:-8.0247,lon:-34.9974};
+  var estado={lat:-8.035,lon:-34.965,zoom:12,camada:'mapa'};
+  var destino=null, ultimoToque=0, indiceAuto=0;
+  var SERVICOS={
+    mapa:['World_Street_Map'],
+    satelite:['World_Imagery','Reference/World_Transportation','Reference/World_Boundaries_and_Places']
+  };
+  function mundo(lat,lon,z){
+    var esc=256*Math.pow(2,z), rad=lat*Math.PI/180;
+    return {x:(lon+180)/360*esc,
+            y:(1-Math.log(Math.tan(rad)+1/Math.cos(rad))/Math.PI)/2*esc};
+  }
+  function latLon(x,y,z){
+    var esc=256*Math.pow(2,z);
+    return {lon:x/esc*360-180,
+            lat:Math.atan(Math.sinh(Math.PI*(1-2*y/esc)))*180/Math.PI};
+  }
+  function tela(lat,lon){
+    var c=mundo(estado.lat,estado.lon,estado.zoom), p=mundo(lat,lon,estado.zoom);
+    return {x:p.x-c.x+mapa.clientWidth/2, y:p.y-c.y+mapa.clientHeight/2};
+  }
+  function desenharTiles(){
+    var tz=Math.max(10,Math.min(18,Math.round(estado.zoom)));
+    var fator=Math.pow(2,estado.zoom-tz), tam=256*fator;
+    var c=mundo(estado.lat,estado.lon,tz);
+    var x0=Math.floor((c.x-mapa.clientWidth/2/fator)/256), x1=Math.floor((c.x+mapa.clientWidth/2/fator)/256);
+    var y0=Math.floor((c.y-mapa.clientHeight/2/fator)/256), y1=Math.floor((c.y+mapa.clientHeight/2/fator)/256);
+    var quero={};
+    SERVICOS[estado.camada].forEach(function(servico,ordem){
+      for(var ty=y0;ty<=y1;ty++) for(var tx=x0;tx<=x1;tx++){
+        var chave=servico+'/'+tz+'/'+ty+'/'+tx; quero[chave]=1;
+        var img=mapa.querySelector('[data-tile="'+chave+'"]');
+        if(!img){
+          img=document.createElement('img'); img.className='tile'; img.alt='';
+          img.dataset.tile=chave; img.decoding='async';
+          img.src='https://server.arcgisonline.com/ArcGIS/rest/services/'+servico+'/MapServer/tile/'+tz+'/'+ty+'/'+tx;
+          img.onerror=function(){ this.style.display='none'; };
+          mapa.insertBefore(img,svg);
+        }
+        img.style.display='';
+        img.style.width=tam+'px'; img.style.height=tam+'px';
+        img.style.left=((tx*256-c.x)*fator+mapa.clientWidth/2)+'px';
+        img.style.top=((ty*256-c.y)*fator+mapa.clientHeight/2)+'px';
+        img.style.zIndex=ordem;
+      }
+    });
+    Array.prototype.forEach.call(mapa.querySelectorAll('.tile'),function(img){
+      if(!quero[img.dataset.tile]) img.remove();
+    });
+  }
+  function el(nome,attrs){
+    var e=document.createElementNS('http://www.w3.org/2000/svg',nome);
+    for(var k in attrs) e.setAttribute(k,attrs[k]);
+    return e;
+  }
+  function desenharSobre(){
+    svg.setAttribute('viewBox','0 0 '+mapa.clientWidth+' '+mapa.clientHeight);
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var o=tela(ORIGEM.lat,ORIGEM.lon);
+    if(destino){
+      var d=tela(destino.lat,destino.lon);
+      svg.appendChild(el('line',{x1:o.x,y1:o.y,x2:d.x,y2:d.y,stroke:'#c9a24b','stroke-width':6,'stroke-linecap':'round','stroke-dasharray':'2 12'}));
+      svg.appendChild(el('path',{d:'M '+d.x+' '+d.y+' L '+(d.x-11)+' '+(d.y-26)+' A 13 13 0 1 1 '+(d.x+11)+' '+(d.y-26)+' Z',fill:'#17120d',stroke:'#c9a24b','stroke-width':3.5,'stroke-linejoin':'round'}));
+      svg.appendChild(el('circle',{cx:d.x,cy:d.y-30,r:5.5,fill:'#c9a24b'}));
+    }
+    svg.appendChild(el('circle',{cx:o.x,cy:o.y,r:17,fill:'none',stroke:'#c0392b','stroke-width':2,opacity:.45}));
+    svg.appendChild(el('circle',{cx:o.x,cy:o.y,r:10,fill:'#c0392b',stroke:'#fff','stroke-width':4}));
+  }
+  function desenhar(){ desenharTiles(); desenharSobre(); }
+  function zoomPara(novoZoom,px,py){
+    novoZoom=Math.max(10,Math.min(18,novoZoom));
+    if(px===undefined){px=mapa.clientWidth/2;py=mapa.clientHeight/2;}
+    var c=mundo(estado.lat,estado.lon,estado.zoom);
+    var antes=latLon(c.x+px-mapa.clientWidth/2,c.y+py-mapa.clientHeight/2,estado.zoom);
+    estado.zoom=novoZoom;
+    var p=mundo(antes.lat,antes.lon,estado.zoom);
+    var centro=latLon(p.x-(px-mapa.clientWidth/2),p.y-(py-mapa.clientHeight/2),estado.zoom);
+    estado.lat=centro.lat; estado.lon=centro.lon;
+    ultimoToque=Date.now(); desenhar();
+  }
+  var ponteiros={}, arrastou=false, inicio=null, pinca=null;
+  mapa.addEventListener('pointerdown',function(e){
+    mapa.setPointerCapture(e.pointerId);
+    ponteiros[e.pointerId]={x:e.clientX,y:e.clientY};
+    arrastou=false; inicio={x:e.clientX,y:e.clientY};
+    ultimoToque=Date.now();
+  });
+  mapa.addEventListener('pointermove',function(e){
+    if(!ponteiros[e.pointerId]) return;
+    var ids=Object.keys(ponteiros);
+    if(ids.length===2){
+      ponteiros[e.pointerId]={x:e.clientX,y:e.clientY};
+      var a=ponteiros[ids[0]], b=ponteiros[ids[1]];
+      var dist=Math.hypot(a.x-b.x,a.y-b.y), r=mapa.getBoundingClientRect();
+      var mx=(a.x+b.x)/2-r.left, my=(a.y+b.y)/2-r.top;
+      if(pinca) zoomPara(estado.zoom+Math.log2(dist/pinca),mx,my);
+      pinca=dist; arrastou=true; return;
+    }
+    var dx=e.clientX-ponteiros[e.pointerId].x, dy=e.clientY-ponteiros[e.pointerId].y;
+    ponteiros[e.pointerId]={x:e.clientX,y:e.clientY};
+    if(Math.abs(e.clientX-inicio.x)+Math.abs(e.clientY-inicio.y)>6) arrastou=true;
+    if(arrastou){
+      var c=mundo(estado.lat,estado.lon,estado.zoom);
+      var centro=latLon(c.x-dx,c.y-dy,estado.zoom);
+      estado.lat=centro.lat; estado.lon=centro.lon;
+      ultimoToque=Date.now(); desenhar();
+    }
+  });
+  function soltar(e){
+    var eraClique=!arrastou && Object.keys(ponteiros).length===1;
+    delete ponteiros[e.pointerId]; pinca=null;
+    if(eraClique){
+      var r=mapa.getBoundingClientRect();
+      var c=mundo(estado.lat,estado.lon,estado.zoom);
+      var p=latLon(c.x+(e.clientX-r.left)-mapa.clientWidth/2,
+                   c.y+(e.clientY-r.top)-mapa.clientHeight/2,estado.zoom);
+      if(typeof selecionarDestino==='function') selecionarDestino(p.lat,p.lon,'Destino no mapa','mapa');
+    }
+  }
+  mapa.addEventListener('pointerup',soltar);
+  mapa.addEventListener('pointercancel',function(e){ delete ponteiros[e.pointerId]; pinca=null; });
+  mapa.addEventListener('wheel',function(e){
+    e.preventDefault();
+    var r=mapa.getBoundingClientRect();
+    zoomPara(estado.zoom+(e.deltaY<0?0.6:-0.6),e.clientX-r.left,e.clientY-r.top);
+  },{passive:false});
+  mapa.addEventListener('dblclick',function(e){
+    var r=mapa.getBoundingClientRect();
+    zoomPara(estado.zoom+1,e.clientX-r.left,e.clientY-r.top);
+  });
+  var mais=document.getElementById('mapa-mais'), menos=document.getElementById('mapa-menos');
+  if(mais) mais.addEventListener('click',function(){ zoomPara(estado.zoom+1); });
+  if(menos) menos.addEventListener('click',function(){ zoomPara(estado.zoom-1); });
+  var recentrar=document.getElementById('mapa-recentrar');
+  if(recentrar) recentrar.addEventListener('click',function(){
+    estado.lat=ORIGEM.lat; estado.lon=ORIGEM.lon; estado.zoom=Math.max(estado.zoom,13);
+    ultimoToque=Date.now(); desenhar();
+  });
+  [['camada-mapa','mapa'],['camada-satelite','satelite']].forEach(function(par){
+    var b=document.getElementById(par[0]); if(!b) return;
+    b.addEventListener('click',function(){
+      estado.camada=par[1];
+      document.getElementById('camada-mapa').classList.toggle('ativo',par[1]==='mapa');
+      document.getElementById('camada-satelite').classList.toggle('ativo',par[1]==='satelite');
+      atr.textContent=par[1]==='satelite'?'Satélite: Esri, Maxar, OpenStreetMap':'Mapa: Esri, OpenStreetMap';
+      desenhar();
+    });
+  });
+  if(typeof selecionarDestino==='function'){
+    var original=selecionarDestino;
+    selecionarDestino=function(lat,lon,nome,fonte){
+      destino={lat:lat,lon:lon}; ultimoToque=Date.now(); desenharSobre();
+      return original(lat,lon,nome,fonte);
+    };
+  }
+  addEventListener('resize',desenhar);
+  desenhar();
+})();
+</script>
 </body>
 </html>
