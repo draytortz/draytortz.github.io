@@ -416,9 +416,10 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
 .mapa-recentrar{position:absolute;right:14px;bottom:14px;z-index:3;width:44px;height:44px;border-radius:50%;background:rgba(16,14,11,.88);border:1px solid rgba(201,162,75,.5);color:#f3ead8;font-size:1.15rem;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .mapa-recentrar:hover{background:rgba(201,162,75,.3)}
 </style>
-<style id="mapa-performance">
-.google-rota{contain:strict}
-.mapa-embutido{transform:translateZ(0);backface-visibility:hidden}
+<style id="mapa-nitidez">
+.mapa-embutido image{image-rendering:auto}
+.mapa-embutido{transform:none;backface-visibility:visible}
+.google-rota{contain:none}
 </style>
 </head>
 <body>
