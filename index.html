@@ -223,7 +223,6 @@ section h2{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.12;margin-bottom:14p
 /* Distância */
 .dist-form input[type=text]{font-size:16px;min-height:52px}
 .dist-check input{width:22px;height:22px}
-.dist-regras{display:grid;gap:4px;margin-top:8px}
 .resultado-dist{font-size:1.02rem}
 .sugestoes button{min-height:48px}
 .map-actions a{padding:8px 2px}
@@ -279,6 +278,57 @@ section h2{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.12;margin-bottom:14p
   html{scroll-behavior:auto}
   .slide{transition:none}
 }
+</style>
+
+<style id="mapa-preciso">
+.dist-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.dist-botao{min-height:48px;padding:12px 18px;font:inherit;font-weight:750;color:#17120d;background:#c9a24b;border:1px solid #c9a24b;border-radius:3px;cursor:pointer}
+.dist-botao:hover{background:#e5b96e}
+.dist-botao:disabled{opacity:.6;cursor:wait}
+.dist-dica{color:#d7d0c5;opacity:.85;font-size:.92rem}
+#mapa-rota{cursor:crosshair}
+</style>
+
+<style id="google-automatico">
+.google-rota{margin-top:14px}
+.google-rota iframe{display:block;width:100%;height:340px;border:1px solid rgba(201,162,75,.45);border-radius:6px;background:#17120d}
+</style>
+
+<style id="endereco-sempre-visivel">
+.endereco-wrap{display:block!important;visibility:visible!important;opacity:1!important}
+#endereco-cliente{display:block!important;visibility:visible!important;opacity:1!important;width:100%}
+.endereco-linha{display:flex;gap:10px}
+.endereco-linha #endereco-cliente{flex:1;min-width:0}
+#buscar-endereco{min-height:52px;padding:12px 18px;font:inherit;font-weight:750;color:#17120d;background:#c9a24b;border:1px solid #c9a24b;border-radius:5px;cursor:pointer;white-space:nowrap}
+#buscar-endereco:hover{background:#e5b96e}
+.google-rota{position:relative;background:#17120d;border-radius:6px}
+.google-rota .google-fundo{position:absolute;inset:0;display:grid;place-items:center;color:#d7d0c5;text-align:center;padding:20px}
+.google-rota iframe{position:relative}
+</style>
+
+<style id="cabecalho-pb-miniatura">
+.topo .slide{filter:grayscale(92%) contrast(1.06) brightness(.94)}
+.google-rota .miniatura-mapa{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.google-rota iframe{position:relative;background:transparent}
+</style>
+
+<style id="miniatura-tiles">
+.google-rota .miniatura-mapa{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);overflow:hidden}
+.google-rota .miniatura-mapa img{width:100%;height:100%;object-fit:cover;display:block}
+.miniatura-pino{position:absolute;left:41%;top:47%;width:18px;height:18px;margin:-9px 0 0 -9px;background:#c0392b;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 8px #0009}
+</style>
+
+<style id="nome-reto-mapa-embutido">
+.capa h1 small{font-size:clamp(3.4rem,16vw,7.5rem)!important;transform:none!important}
+.mapa-embutido{position:absolute;inset:0;width:100%;height:100%;display:block}
+.google-rota iframe{opacity:0;transition:opacity .5s ease}
+.google-rota iframe.carregado{opacity:1}
+</style>
+
+<style id="mapa-garantido">
+.google-rota{height:340px}
+.google-rota iframe{display:none!important}
+.google-rota .google-fundo{display:none!important}
 </style>
 </head>
 <body>
@@ -371,12 +421,16 @@ section h2{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.12;margin-bottom:14p
 <section id="distancia">
 <span class="kicker">Área de atendimento</span>
 <h2>Calcule seu deslocamento</h2>
-<p class="intro">Informe seu endereço para visualizar a rota, conferir a distância e consultar a taxa de deslocamento.</p>
+<p class="intro">Informe seu endereço ou CEP, ou use sua localização atual. A distância e a taxa são calculadas na hora.</p>
 <div class="dist-form">
 <div class="endereco-wrap">
-<label for="endereco-cliente">Seu endereço (digite rua, número ou bairro)</label>
-<input autocomplete="street-address" autocapitalize="off" spellcheck="false" id="endereco-cliente" aria-expanded="false" placeholder="Digite rua, número ou bairro" type="text" aria-controls="sugestoes-endereco" aria-autocomplete="list"/>
+<label for="endereco-cliente">Seu endereço ou CEP</label>
+<div class="endereco-linha"><input autocomplete="street-address" autocapitalize="off" spellcheck="false" id="endereco-cliente" aria-expanded="false" placeholder="Rua, número, bairro ou CEP" type="text" aria-controls="sugestoes-endereco" aria-autocomplete="list"/><button id="buscar-endereco" type="button">Buscar</button></div>
 <div aria-label="Sugestões de endereço" class="sugestoes" id="sugestoes-endereco" role="listbox"></div>
+</div>
+<div class="dist-acoes">
+<button class="dist-botao" id="usar-localizacao" type="button">Usar minha localização</button>
+<span class="dist-dica">ou digite seu endereço acima</span>
 </div>
 <div class="dist-check">
 <input id="cliente-assinante" type="checkbox"/>
@@ -384,13 +438,34 @@ section h2{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.12;margin-bottom:14p
 </div>
 <p aria-live="polite" id="dist-status">Comece digitando seu endereço e escolha uma das sugestões.</p>
 </div>
-<div aria-label="Prévia do mapa com origem e destino" id="mapa-rota"><div class="mapa-placeholder"><strong>Mapa de atendimento</strong><span>O mapa será carregado ao chegar nesta seção.</span></div></div>
-<div aria-live="polite" class="resultado-dist" id="resultado-dist"><p><strong>Referência: </strong>TI Camaragibe, Camaragibe - PE.</p><div class="dist-regras"><p>Assinantes: deslocamento grátis até 20 km.</p><p>Atendimento avulso: deslocamento grátis até 10 km.</p><p>Acima do limite, a taxa é de R$ 1,50 por km excedente.</p></div></div>
+<div class="google-rota" id="google-rota">
+<svg class="mapa-embutido" viewBox="0 0 900 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="900" height="450" fill="#e8e3d5"/>
+<path d="M0 330 C180 300 260 360 430 335 C620 308 760 350 900 318 L900 450 L0 450 Z" fill="#b9d2e0"/>
+<path d="M0 120 L900 70 M0 210 L900 180 M0 300 L900 265" stroke="#ffffff" stroke-width="16"/>
+<path d="M140 0 L230 450 M360 0 L420 450 M590 0 L640 450 M780 0 L800 450" stroke="#ffffff" stroke-width="12"/>
+<path d="M0 165 C240 140 520 205 900 130" stroke="#f2c14e" stroke-width="10" fill="none"/>
+<path d="M60 450 C220 300 430 250 900 210" stroke="#f7f3e8" stroke-width="8" fill="none"/>
+<g font-family="Arial,sans-serif" fill="#5a5344">
+<text x="330" y="105" font-size="30" font-weight="700">Camaragibe</text>
+<text x="120" y="255" font-size="22">Timbi</text>
+<text x="640" y="250" font-size="22">Viana</text>
+<text x="470" y="385" font-size="20">Rio Capibaribe</text>
+<text x="95" y="80" font-size="20">Alberto Maia</text>
+<text x="700" y="95" font-size="20">Tabatinga</text>
+</g>
+<line id="rota-linha" x1="370" y1="212" x2="370" y2="212" stroke="#c9a24b" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14" style="display:none"/>
+<circle cx="370" cy="212" r="14" fill="#c0392b" stroke="#fff" stroke-width="5"/>
+<circle id="destino-pino" cx="370" cy="212" r="14" fill="#17120d" stroke="#c9a24b" stroke-width="5" style="display:none"/>
+</svg>
+<div class="miniatura-mapa" aria-hidden="true"><img alt="" src="https://tile.openstreetmap.org/14/6598/8557.png"><img alt="" src="https://tile.openstreetmap.org/14/6599/8557.png"><img alt="" src="https://tile.openstreetmap.org/14/6600/8557.png"><img alt="" src="https://tile.openstreetmap.org/14/6598/8558.png"><img alt="" src="https://tile.openstreetmap.org/14/6599/8558.png"><img alt="" src="https://tile.openstreetmap.org/14/6600/8558.png"><img alt="" src="https://tile.openstreetmap.org/14/6598/8559.png"><img alt="" src="https://tile.openstreetmap.org/14/6599/8559.png"><img alt="" src="https://tile.openstreetmap.org/14/6600/8559.png"><span class="miniatura-pino"></span></div>
+</div>
+<div aria-live="polite" class="resultado-dist" id="resultado-dist"><p>Informe seu endereço para ver a distância e o valor do deslocamento.</p></div>
 <div class="map-actions">
-<a href="https://www.google.com/maps/search/?api=1&amp;query=Terminal+Integrado+de+Camaragibe%2C+PE" id="abrir-google-maps" rel="noopener" target="_blank">Abrir referência no Google Maps</a>
+<a href="https://www.google.com/maps/search/?api=1&amp;query=Terminal+Integrado+de+Camaragibe%2C+PE" id="abrir-google-maps" rel="noopener" target="_blank">Abrir no Google Maps</a>
 <a hidden="" href="https://www.google.com/maps/dir/?api=1&amp;origin=Terminal+Integrado+de+Camaragibe%2C+PE" id="ver-rota-google" rel="noopener" target="_blank">Ver rota no Google Maps</a>
 </div>
-<p class="dist-note">Confira a distância estimada e o valor do deslocamento para o endereço selecionado.</p>
+<p class="dist-note">Confira o valor do deslocamento para o seu endereço antes de agendar.</p>
 </section>
 <section id="marcar">
 <span class="kicker">Reserva</span>
@@ -438,8 +513,10 @@ section h2{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.12;margin-bottom:14p
 <a class="secundario" href="https://wa.me/5581981941944?text=Ol%C3%A1%2C%20Draytortz!%20Quero%20saber%20sobre%20um%20hor%C3%A1rio." rel="noopener" target="_blank">WhatsApp</a>
 </div>
 <script>
-// Busca local de endereços (Photon), cálculo de distância por rota (OSRM)
-// e mapa compacto carregado apenas quando a seção se aproxima da tela.
+// Deslocamento em tempo real, com reserva em cada etapa:
+// endereço: Photon -> Nominatim (ViaCEP quando é CEP);
+// precisão: localização do aparelho ou pino tocado/arrastado no mapa;
+// rota: OSRM principal -> OSRM reserva -> estimativa ajustada.
 (() => {
   const campoEndereco = document.getElementById('endereco-cliente');
   const listaSugestoes = document.getElementById('sugestoes-endereco');
@@ -448,18 +525,34 @@ section h2{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.12;margin-bottom:14p
   const assinante = document.getElementById('cliente-assinante');
   const linkRotaGoogle = document.getElementById('ver-rota-google');
   const mapaEl = document.getElementById('mapa-rota');
+  const btnLocalizacao = document.getElementById('usar-localizacao');
+  const btnBuscarEndereco = document.getElementById('buscar-endereco');
+  const caixaGoogleRota = document.getElementById('google-rota');
+  const frameGoogleRota = document.getElementById('google-rota-frame');
+  if (!campoEndereco || !listaSugestoes || !statusDist || !resultadoDist || !assinante) return;
 
-  if (!campoEndereco || !listaSugestoes || !statusDist || !resultadoDist || !assinante || !mapaEl) return;
+  const origem = { lat: -8.0247, lon: -34.9974 }; // TI Camaragibe
+  const bboxLocal = '-35.25,-8.35,-34.72,-7.65'; // minLon,minLat,maxLon,maxLat
+  const viewboxLocal = '-35.25,-7.65,-34.72,-8.35'; // left,top,right,bottom
 
-  // Referência definida pelo atendimento: Terminal Integrado de Camaragibe.
-  const origem = { lat: -8.0247, lon: -34.9974 };
-  // Limita sugestões à Região Metropolitana do Recife e municípios próximos.
-  const bboxLocal = '-35.25,-8.35,-34.72,-7.65';
-  const cacheSugestoes = new Map();
+  // Locais próximos embutidos: sugestão instantânea enquanto digita,
+  // mesmo se a busca externa estiver lenta ou bloqueada.
+  const LOCAIS_PROXIMOS = [{"lat": -8.02262, "lon": -34.9933134, "nome": "Centro, Camaragibe - PE"}, {"lat": -8.0246294, "lon": -34.9953255, "nome": "Timbi, Camaragibe - PE"}, {"lat": -8.009557, "lon": -34.9783201, "nome": "Vila da Fábrica, Camaragibe - PE"}, {"lat": -8.0006175, "lon": -34.9796461, "nome": "Tabatinga, Camaragibe - PE"}, {"lat": -8.0234459, "lon": -35.0056738, "nome": "Alberto Maia, Camaragibe - PE"}, {"lat": -8.0346117, "lon": -34.9852858, "nome": "Areeiro, Camaragibe - PE"}, {"lat": -8.0273506, "lon": -34.9775534, "nome": "Bairro dos Estados, Camaragibe - PE"}, {"lat": -8.0221386, "lon": -34.9826756, "nome": "Bairro Novo, Camaragibe - PE"}, {"lat": -8.0080437, "lon": -34.9924749, "nome": "Céu Azul, Camaragibe - PE"}, {"lat": -8.0364239, "lon": -34.9885516, "nome": "Cosme e Damião, Camaragibe - PE"}, {"lat": -8.0207286, "lon": -35.00066, "nome": "Estação Nova, Camaragibe - PE"}, {"lat": -8.0131731, "lon": -34.9662694, "nome": "Jardim Primavera, Camaragibe - PE"}, {"lat": -8.0097272, "lon": -35.0018791, "nome": "João Paulo II, Camaragibe - PE"}, {"lat": -8.0183633, "lon": -34.9651139, "nome": "Nazaré, Camaragibe - PE"}, {"lat": -8.0261726, "lon": -35.0078037, "nome": "Santa Maria, Camaragibe - PE"}, {"lat": -8.031083, "lon": -35.0075206, "nome": "Santa Mônica, Camaragibe - PE"}, {"lat": -8.004987, "lon": -34.9972298, "nome": "Santa Tereza, Camaragibe - PE"}, {"lat": -8.0086355, "lon": -34.9721686, "nome": "São Pedro, Camaragibe - PE"}, {"lat": -8.0301907, "lon": -34.9937313, "nome": "Viana, Camaragibe - PE"}, {"lat": -7.9529005, "lon": -35.0080777, "nome": "Vera Cruz, Camaragibe - PE"}, {"lat": -8.0450381, "lon": -34.9691733, "nome": "Várzea, Recife - PE"}, {"lat": -8.0565946, "lon": -34.9424194, "nome": "Engenho do Meio, Recife - PE"}, {"lat": -8.0398236, "lon": -34.9373458, "nome": "Iputinga, Recife - PE"}, {"lat": -8.0511193, "lon": -34.928542, "nome": "Cordeiro, Recife - PE"}, {"lat": -8.0303613, "lon": -34.949151, "nome": "Caxangá, Recife - PE"}, {"lat": -8.0544105, "lon": -34.9516183, "nome": "Cidade Universitária, Recife - PE"}, {"lat": -8.0618637, "lon": -34.9360457, "nome": "Torrões, Recife - PE"}, {"lat": -8.0518843, "lon": -34.9173977, "nome": "Zumbi, Recife - PE"}, {"lat": -8.0598858, "lon": -34.9139126, "nome": "Prado, Recife - PE"}, {"lat": -8.0537581, "lon": -34.9083686, "nome": "Madalena, Recife - PE"}, {"lat": -7.9627502, "lon": -35.0119915, "nome": "Aldeia, Camaragibe - PE"}, {"lat": -8.01311, "lon": -34.9737719, "nome": "Aldeia de Baixo, Camaragibe - PE"}, {"lat": -7.8924155, "lon": -35.0843513, "nome": "Chã de Cruz, Paudalho - PE"}, {"lat": -7.9950791, "lon": -35.040655, "nome": "Centro, São Lourenço da Mata - PE"}, {"lat": -7.9940005, "lon": -35.0462676, "nome": "Pixete, São Lourenço da Mata - PE"}, {"lat": -8.0001726, "lon": -35.0196016, "nome": "Capibaribe, São Lourenço da Mata - PE"}, {"lat": -8.0058192, "lon": -35.0389694, "nome": "Parque Capibaribe, São Lourenço da Mata - PE"}, {"lat": -7.9796695, "lon": -35.0727539, "nome": "Tiúma, São Lourenço da Mata - PE"}, {"lat": -8.0398072, "lon": -35.0999329, "nome": "Matriz da Luz, São Lourenço da Mata - PE"}, {"lat": -8.0105593, "lon": -35.029333, "nome": "Penedo, São Lourenço da Mata - PE"}, {"lat": -8.0033408, "lon": -35.0258537, "nome": "Beira Rio, São Lourenço da Mata - PE"}, {"lat": -7.9918205, "lon": -35.0447267, "nome": "Vila do Reinado, São Lourenço da Mata - PE"}];
+  const normalizarTexto = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  function sugestoesLocais(termo) {
+    const busca = normalizarTexto(termo).trim();
+    if (busca.length < 2) return [];
+    return LOCAIS_PROXIMOS
+      .filter(local => normalizarTexto(local.nome).includes(busca))
+      .slice(0, 6);
+  }
+  const cacheBuscas = new Map();
   let timerBusca = null;
   let controladorBusca = null;
+  let ultimoTermo = '';
   let destinoSelecionado = null;
   let distanciaAtualKm = null;
+  let distanciaEstimada = false;
   let rotaAtual = null;
   let mapa = null;
   let camadaRota = null;
@@ -467,106 +560,168 @@ section h2{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.12;margin-bottom:14p
   let marcadorDestino = null;
   let bibliotecaMapaPromise = null;
 
-  function moeda(valor) {
-    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const moeda = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const escapar = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  async function fetchJson(url, timeoutMs, sinalExterno) {
+    const controlador = new AbortController();
+    const aoAbortar = () => controlador.abort();
+    if (sinalExterno) {
+      if (sinalExterno.aborted) controlador.abort();
+      else sinalExterno.addEventListener('abort', aoAbortar, { once: true });
+    }
+    const limite = setTimeout(() => controlador.abort(), timeoutMs);
+    try {
+      const resposta = await fetch(url, { signal: controlador.signal, headers: { 'Accept': 'application/json' } });
+      if (!resposta.ok) throw new Error('HTTP ' + resposta.status);
+      return await resposta.json();
+    } finally {
+      clearTimeout(limite);
+      if (sinalExterno) sinalExterno.removeEventListener('abort', aoAbortar);
+    }
   }
 
-  function nomeLocal(item) {
-    const p = item.properties || {};
+  function nomePhoton(p) {
     const rua = [p.housenumber, p.street].filter(Boolean).join(' ');
-    const referencia = !rua && p.name ? p.name : '';
-    const bairro = p.district || p.suburb || p.neighbourhood || p.locality || '';
-    const cidade = p.city || p.town || p.village || p.municipality || p.county || '';
-    const partes = [referencia, rua, bairro, cidade, p.state || 'Pernambuco']
+    const partes = [!rua && p.name ? p.name : '', rua, p.district || p.suburb || p.neighbourhood || p.locality || '',
+      p.city || p.town || p.village || p.municipality || p.county || '', p.state || 'Pernambuco']
       .filter(Boolean)
-      .filter((valor, indice, arr) => arr.indexOf(valor) === indice);
+      .filter((v, i, a) => a.indexOf(v) === i);
     return partes.join(', ');
+  }
+
+  async function buscarPhoton(termo, sinal) {
+    const parametros = new URLSearchParams({
+      q: termo, lat: String(origem.lat), lon: String(origem.lon),
+      bbox: bboxLocal, limit: '6', lang: 'default'
+    });
+    const dados = await fetchJson('https://photon.komoot.io/api/?' + parametros.toString(), 6000, sinal);
+    return (dados.features || [])
+      .filter(item => {
+        const p = item.properties || {};
+        return !p.countrycode || p.countrycode.toLowerCase() === 'br';
+      })
+      .map(item => {
+        const c = item.geometry && item.geometry.coordinates;
+        if (!c || c.length < 2) return null;
+        const nome = nomePhoton(item.properties || {});
+        return nome && Number.isFinite(c[1]) && Number.isFinite(c[0])
+          ? { lat: c[1], lon: c[0], nome } : null;
+      })
+      .filter(Boolean);
+  }
+
+  async function buscarNominatim(termo, sinal) {
+    const consulta = /pernambuco|\bpe\b|brasil/i.test(termo) ? termo : termo + ', Pernambuco, Brasil';
+    const parametros = new URLSearchParams({
+      format: 'jsonv2', q: consulta, limit: '6', addressdetails: '1',
+      countrycodes: 'br', viewbox: viewboxLocal, bounded: '0',
+      dedupe: '1', 'accept-language': 'pt-BR'
+    });
+    const dados = await fetchJson('https://nominatim.openstreetmap.org/search?' + parametros.toString(), 8000, sinal);
+    return (Array.isArray(dados) ? dados : [])
+      .map(item => {
+        const lat = parseFloat(item.lat);
+        const lon = parseFloat(item.lon);
+        const nome = (item.display_name || '').split(',').slice(0, 4).join(',').trim();
+        return nome && Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon, nome } : null;
+      })
+      .filter(Boolean);
+  }
+
+  async function buscarViaCep(cep, sinal) {
+    const dados = await fetchJson('https://viacep.com.br/ws/' + cep + '/json/', 6000, sinal);
+    if (!dados || dados.erro) return null;
+    return [dados.logradouro, dados.bairro, dados.localidade, dados.uf].filter(Boolean).join(', ');
   }
 
   function limparSugestoes() {
     listaSugestoes.replaceChildren();
     listaSugestoes.style.display = 'none';
+    campoEndereco.setAttribute('aria-expanded', 'false');
   }
 
   function limparResultado() {
     distanciaAtualKm = null;
+    distanciaEstimada = false;
     rotaAtual = null;
-    resultadoDist.innerHTML = '<p><strong>Referência:</strong> TI Camaragibe, Camaragibe - PE.</p><div class="dist-regras"><p>Assinantes: deslocamento grátis até 20 km.</p><p>Atendimento avulso: deslocamento grátis até 10 km.</p><p>Acima do limite, a taxa é de R$ 1,50 por km excedente.</p></div>';
+    resultadoDist.innerHTML = '<p>Informe seu endereço para ver a distância e o valor do deslocamento.</p>';
     linkRotaGoogle.hidden = true;
+    if (frameGoogleRota) {
+      const urlInicial = 'https://maps.google.com/maps?q=' + origem.lat + ',' + origem.lon + '&t=m&z=13&ie=UTF8&iwloc=B&output=embed';
+      if (frameGoogleRota.dataset.url !== urlInicial) {
+        frameGoogleRota.dataset.url = urlInicial;
+        frameGoogleRota.src = urlInicial;
+      }
+    }
   }
 
-  function mostrarSugestoes(itens) {
+  function mostrarSugestoes(itens, fonte) {
     limparSugestoes();
     if (!itens.length) {
-      statusDist.textContent = 'Nenhum local encontrado nesta região. Tente informar outro nome ou endereço.';
+      statusDist.textContent = 'Nenhum local encontrado nesta região. Confira a rua e o bairro, ou toque no mapa para marcar sua casa.';
       return;
     }
     const fragmento = document.createDocumentFragment();
     itens.slice(0, 6).forEach(item => {
-      const coordenadas = item.geometry && item.geometry.coordinates;
-      if (!coordenadas || coordenadas.length < 2) return;
-      const [lon, lat] = coordenadas;
-      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-      const nome = nomeLocal(item);
-      if (!nome) return;
       const botao = document.createElement('button');
       botao.type = 'button';
       botao.setAttribute('role', 'option');
-      botao.textContent = nome;
+      botao.textContent = item.nome;
       const detalhe = document.createElement('small');
       detalhe.textContent = 'Selecionar este local';
       botao.appendChild(detalhe);
-      botao.addEventListener('click', () => {
-        destinoSelecionado = { lat, lon, nome };
-        campoEndereco.value = nome;
-        limparSugestoes();
-        calcularRota();
-      });
+      botao.addEventListener('click', () => selecionarDestino(item.lat, item.lon, item.nome, fonte));
       fragmento.appendChild(botao);
     });
-    if (!fragmento.childNodes.length) {
-      statusDist.textContent = 'Nenhum local encontrado nesta região. Tente informar outro endereço.';
-      return;
-    }
     listaSugestoes.appendChild(fragmento);
     listaSugestoes.style.display = 'block';
+    campoEndereco.setAttribute('aria-expanded', 'true');
     statusDist.textContent = 'Escolha uma das opções encontradas.';
   }
 
   async function buscarSugestoes(termo) {
     if (controladorBusca) controladorBusca.abort();
     controladorBusca = new AbortController();
+    const sinal = controladorBusca.signal;
     const chave = termo.toLocaleLowerCase('pt-BR');
-    if (cacheSugestoes.has(chave)) {
-      mostrarSugestoes(cacheSugestoes.get(chave));
+    if (cacheBuscas.has(chave)) {
+      const guardado = cacheBuscas.get(chave);
+      mostrarSugestoes(guardado.itens, guardado.fonte);
       return;
     }
-    const parametros = new URLSearchParams({
-      q: termo,
-      lat: String(origem.lat),
-      lon: String(origem.lon),
-      bbox: bboxLocal,
-      limit: '6',
-      lang: 'pt'
-    });
     statusDist.textContent = 'Procurando locais próximos...';
     try {
-      const resposta = await fetch('https://photon.komoot.io/api/?' + parametros.toString(), {
-        signal: controladorBusca.signal,
-        headers: { 'Accept': 'application/json' }
-      });
-      if (!resposta.ok) throw new Error('Busca indisponível');
-      const dados = await resposta.json();
-      const itens = (dados.features || []).filter(item => {
-        const p = item.properties || {};
-        return !p.countrycode || p.countrycode.toLowerCase() === 'br';
-      });
-      cacheSugestoes.set(chave, itens);
-      mostrarSugestoes(itens);
+      let termoBusca = termo;
+      const cep = termo.replace(/\D/g, '');
+      if (/^\d{8}$/.test(cep)) {
+        const enderecoCep = await buscarViaCep(cep, sinal).catch(() => null);
+        if (enderecoCep) termoBusca = enderecoCep;
+      }
+      let itens = [];
+      let fonte = 'OpenStreetMap';
+      try {
+        itens = await buscarPhoton(termoBusca, sinal);
+      } catch (e) {
+        if (e.name === 'AbortError' && sinal.aborted) throw e;
+        itens = [];
+      }
+      if (!itens.length) {
+        fonte = 'OpenStreetMap (fonte reserva)';
+        itens = await buscarNominatim(termoBusca, sinal);
+      }
+      if (sinal.aborted) return;
+      const locais = sugestoesLocais(termo);
+      const nomes = new Set(itens.map(item => normalizarTexto(item.nome)));
+      itens = [...itens, ...locais.filter(local => !nomes.has(normalizarTexto(local.nome)))];
+      cacheBuscas.set(chave, { itens, fonte });
+      mostrarSugestoes(itens, fonte);
     } catch (erro) {
       if (erro.name === 'AbortError') return;
+      const locais = sugestoesLocais(termo);
+      if (locais.length) { mostrarSugestoes(locais, 'locais próximos'); return; }
       limparSugestoes();
-      statusDist.textContent = 'Não foi possível localizar o endereço agora. Tente novamente.';
+      statusDist.textContent = 'A busca de endereço falhou agora. Use o botão de localização ou digite o bairro.';
     }
   }
 
@@ -578,29 +733,89 @@ section h2{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.12;margin-bottom:14p
     limparResultado();
     const termo = campoEndereco.value.trim();
     if (termo.length < 3) {
-      statusDist.textContent = 'Digite pelo menos 3 caracteres para ver os locais disponíveis.';
+      statusDist.textContent = 'Digite pelo menos 3 caracteres, um CEP, ou use sua localização.';
       return;
     }
-    timerBusca = setTimeout(() => buscarSugestoes(termo), 260);
+    const locais = sugestoesLocais(termo);
+    if (locais.length) mostrarSugestoes(locais, 'locais próximos');
+    if (termo === ultimoTermo) return;
+    timerBusca = setTimeout(() => { ultimoTermo = termo; buscarSugestoes(termo); }, 350);
   });
 
+  function buscarEnderecoAgora() {
+    const termo = campoEndereco.value.trim();
+    if (termo.length < 3) {
+      statusDist.textContent = 'Digite a rua, o bairro ou o CEP para buscar.';
+      campoEndereco.focus();
+      return;
+    }
+    clearTimeout(timerBusca);
+    ultimoTermo = termo;
+    buscarSugestoes(termo);
+  }
+  if (btnBuscarEndereco) btnBuscarEndereco.addEventListener('click', buscarEnderecoAgora);
   campoEndereco.addEventListener('keydown', event => {
     if (event.key === 'Escape') limparSugestoes();
+    if (event.key === 'Enter') { event.preventDefault(); buscarEnderecoAgora(); }
   });
   document.addEventListener('click', event => {
     if (!listaSugestoes.contains(event.target) && event.target !== campoEndereco) limparSugestoes();
   });
 
+  function selecionarDestino(lat, lon, nome, fonte) {
+    destinoSelecionado = { lat, lon, nome, fonte: fonte || '' };
+    const linha = document.getElementById('rota-linha');
+    const pino = document.getElementById('destino-pino');
+    if (linha && pino) {
+      const x = Math.max(45, Math.min(855, 370 + (lon - origem.lon) * 4200));
+      const y = Math.max(45, Math.min(405, 212 - (lat - origem.lat) * 4200));
+      linha.setAttribute('x2', x); linha.setAttribute('y2', y);
+      linha.style.display = '';
+      pino.setAttribute('cx', x); pino.setAttribute('cy', y);
+      pino.style.display = '';
+    }
+    if (nome) campoEndereco.value = nome;
+    ultimoTermo = campoEndereco.value.trim();
+    limparSugestoes();
+    calcularRota();
+  }
+
+  if (btnLocalizacao) {
+    btnLocalizacao.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        statusDist.textContent = 'Este aparelho não oferece localização. Toque no mapa para marcar sua casa.';
+        return;
+      }
+      btnLocalizacao.disabled = true;
+      statusDist.textContent = 'Buscando sua localização...';
+      navigator.geolocation.getCurrentPosition(
+        posicao => {
+          btnLocalizacao.disabled = false;
+          selecionarDestino(posicao.coords.latitude, posicao.coords.longitude,
+            'Minha localização atual', 'GPS do aparelho');
+        },
+        erro => {
+          btnLocalizacao.disabled = false;
+          statusDist.textContent = erro.code === 1
+            ? 'Localização não autorizada. Toque no mapa para marcar sua casa ou digite o endereço.'
+            : 'Não consegui pegar sua localização agora. Toque no mapa para marcar sua casa.';
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    });
+  }
+
   function atualizarResultado() {
-    if (distanciaAtualKm === null) return;
+    if (distanciaAtualKm === null || !destinoSelecionado) return;
     const km = distanciaAtualKm;
     const limiteGratis = assinante.checked ? 20 : 10;
     const kmAcima = Math.max(0, km - limiteGratis);
     const taxa = Math.ceil(kmAcima - 1e-9) * 1.50;
     const distanciaTexto = km.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km';
-    resultadoDist.innerHTML = `<p><strong>Distância estimada:</strong> ${distanciaTexto}</p>
-      <p><strong>Taxa de deslocamento:</strong> ${taxa === 0 ? 'Grátis' : moeda(taxa)}</p>
-      <p><strong>Destino:</strong> ${destinoSelecionado.nome.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</p>`;
+    resultadoDist.innerHTML =
+      '<p><strong>Distância ' + (distanciaEstimada ? 'estimada' : 'pela rota') + ':</strong> ' + distanciaTexto + '</p>' +
+      '<p><strong>Taxa de deslocamento:</strong> ' + (taxa === 0 ? 'Grátis' : moeda(taxa)) + '</p>' +
+      '<p><strong>Destino:</strong> ' + escapar(destinoSelecionado.nome) + '</p>';
   }
 
   assinante.addEventListener('change', atualizarResultado);
@@ -608,36 +823,64 @@ section h2{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.12;margin-bottom:14p
   function carregarBibliotecaMapa() {
     if (mapa) return Promise.resolve();
     if (bibliotecaMapaPromise) return bibliotecaMapaPromise;
-    bibliotecaMapaPromise = new Promise((resolve, reject) => {
-      if (!document.querySelector('link[data-leaflet-css]')) {
-        const css = document.createElement('link');
-        css.rel = 'stylesheet';
-        css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-        css.dataset.leafletCss = 'true';
-        document.head.appendChild(css);
-      }
-      if (window.L) { inicializarMapa(); resolve(); return; }
+    const servidores = [
+      { css: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
+        js: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js' },
+      { css: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',
+        js: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js' },
+      { css: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+        js: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js' }
+    ];
+    const tentar = indice => new Promise((resolve, reject) => {
+      if (window.L) { resolve(); return; }
+      if (indice >= servidores.length) { reject(new Error('Mapa indisponível')); return; }
+      const servidor = servidores[indice];
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = servidor.css;
+      document.head.appendChild(css);
       const script = document.createElement('script');
-      script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      script.src = servidor.js;
       script.async = true;
-      script.onload = () => { inicializarMapa(); resolve(); };
-      script.onerror = () => { bibliotecaMapaPromise = null; reject(new Error('Mapa indisponível')); };
+      let encerrado = false;
+      const falhar = () => {
+        if (encerrado) return;
+        encerrado = true;
+        script.remove();
+        css.remove();
+        tentar(indice + 1).then(resolve, reject);
+      };
+      const limite = setTimeout(falhar, 6000);
+      script.onload = () => {
+        if (encerrado) return;
+        encerrado = true;
+        clearTimeout(limite);
+        if (window.L) resolve(); else falhar();
+      };
+      script.onerror = () => { clearTimeout(limite); falhar(); };
       document.head.appendChild(script);
     });
+    bibliotecaMapaPromise = tentar(0)
+      .then(() => { inicializarMapa(); })
+      .catch(erro => { bibliotecaMapaPromise = null; throw erro; });
     return bibliotecaMapaPromise;
   }
 
   function inicializarMapa() {
     if (mapa || !window.L) return;
     mapaEl.replaceChildren();
-    mapa = L.map(mapaEl, { zoomControl: true, scrollWheelZoom: false, tap: true }).setView([origem.lat, origem.lon], 12);
+    mapa = L.map(mapaEl, { zoomControl: true, scrollWheelZoom: false, tap: true })
+      .setView([origem.lat, origem.lon], 12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18,
-      attribution: '&copy; OpenStreetMap'
+      maxZoom: 19, attribution: '&copy; OpenStreetMap'
     }).addTo(mapa);
     marcadorOrigem = L.circleMarker([origem.lat, origem.lon], {
       radius: 7, color: '#121212', weight: 2, fillColor: '#c9a24b', fillOpacity: 1
-    }).addTo(mapa).bindPopup('Origem: TI Camaragibe');
+    }).addTo(mapa).bindPopup('Ponto de partida');
+    mapa.on('click', evento => {
+      selecionarDestino(evento.latlng.lat, evento.latlng.lng,
+        'Ponto marcado no mapa', 'marcação manual no mapa');
+    });
     if (destinoSelecionado) atualizarMarcadoresMapa();
     setTimeout(() => mapa && mapa.invalidateSize(), 80);
   }
@@ -646,58 +889,80 @@ section h2{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.12;margin-bottom:14p
     if (!mapa || !destinoSelecionado) return;
     if (camadaRota) { mapa.removeLayer(camadaRota); camadaRota = null; }
     if (marcadorDestino) { mapa.removeLayer(marcadorDestino); marcadorDestino = null; }
-    marcadorDestino = L.circleMarker([destinoSelecionado.lat, destinoSelecionado.lon], {
-      radius: 7, color: '#121212', weight: 2, fillColor: '#f2eee6', fillOpacity: 1
-    }).addTo(mapa).bindPopup('Destino selecionado');
+    marcadorDestino = L.marker([destinoSelecionado.lat, destinoSelecionado.lon], { draggable: true })
+      .addTo(mapa)
+      .bindPopup('Destino — arraste para ajustar');
+    marcadorDestino.on('dragend', () => {
+      const ponto = marcadorDestino.getLatLng();
+      selecionarDestino(ponto.lat, ponto.lng, 'Ponto ajustado no mapa', 'marcação manual no mapa');
+    });
     if (rotaAtual && rotaAtual.geometry) {
       camadaRota = L.geoJSON(rotaAtual.geometry, { style: { color: '#c9a24b', weight: 4, opacity: .9 } }).addTo(mapa);
-      mapa.fitBounds(camadaRota.getBounds(), { padding: [22, 22], maxZoom: 14 });
+      mapa.fitBounds(camadaRota.getBounds(), { padding: [22, 22], maxZoom: 15 });
     } else {
-      mapa.fitBounds(L.featureGroup([marcadorOrigem, marcadorDestino]).getBounds(), { padding: [25, 25], maxZoom: 14 });
+      mapa.fitBounds(L.featureGroup([marcadorOrigem, marcadorDestino]).getBounds(),
+        { padding: [25, 25], maxZoom: 15 });
     }
   }
 
-  // A biblioteca e os tiles só são solicitados quando a calculadora se aproxima da tela.
-  if ('IntersectionObserver' in window) {
-    const observador = new IntersectionObserver(entradas => {
-      if (entradas.some(entrada => entrada.isIntersecting)) {
-        carregarBibliotecaMapa().catch(() => {
-          mapaEl.innerHTML = '<div class="mapa-placeholder"><strong>Mapa temporariamente indisponível</strong><span>A distância e a taxa continuam disponíveis.</span></div>';
-        });
-        observador.disconnect();
-      }
-    }, { rootMargin: '180px' });
-    observador.observe(mapaEl);
-  } else {
-    carregarBibliotecaMapa().catch(() => {});
+
+  function distanciaRetaKm(a, b) {
+    const rad = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * rad;
+    const dLon = (b.lon - a.lon) * rad;
+    const h = Math.sin(dLat / 2) ** 2 +
+      Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+    return 6371 * 2 * Math.asin(Math.sqrt(h));
+  }
+
+  async function buscarRota(servidor) {
+    const url = servidor + '/route/v1/driving/' +
+      origem.lon + ',' + origem.lat + ';' +
+      destinoSelecionado.lon + ',' + destinoSelecionado.lat +
+      '?overview=simplified&geometries=geojson&steps=false';
+    const dados = await fetchJson(url, 10000, null);
+    if (dados.code !== 'Ok' || !dados.routes || !dados.routes.length) throw new Error('Rota não encontrada');
+    return dados.routes[0];
   }
 
   async function calcularRota() {
     if (!destinoSelecionado) return;
-    statusDist.textContent = 'Calculando a distância...';
-    const rotaUrl = `https://router.project-osrm.org/route/v1/driving/${origem.lon},${origem.lat};${destinoSelecionado.lon},${destinoSelecionado.lat}?overview=simplified&geometries=geojson&steps=false`;
-    const controladorRota = new AbortController();
-    const tempoLimite = setTimeout(() => controladorRota.abort(), 12000);
+    statusDist.textContent = 'Calculando a distância em tempo real...';
+    const destinoAtual = destinoSelecionado;
     try {
-      const resposta = await fetch(rotaUrl, { signal: controladorRota.signal });
-      if (!resposta.ok) throw new Error('Rota indisponível');
-      const dados = await resposta.json();
-      if (dados.code !== 'Ok' || !dados.routes || !dados.routes.length) throw new Error('Rota não encontrada');
-      rotaAtual = dados.routes[0];
+      try {
+        rotaAtual = await buscarRota('https://router.project-osrm.org');
+      } catch (e) {
+        rotaAtual = await buscarRota('https://routing.openstreetmap.de/routed-car');
+      }
+      if (destinoSelecionado !== destinoAtual) return;
       distanciaAtualKm = rotaAtual.distance / 1000;
-      atualizarResultado();
-      statusDist.textContent = 'Endereço localizado. Distância e deslocamento atualizados.';
-      linkRotaGoogle.href = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent('Terminal Integrado de Camaragibe, Camaragibe, PE') + '&destination=' + encodeURIComponent(destinoSelecionado.nome) + '&travelmode=driving';
-      linkRotaGoogle.hidden = false;
-      if (mapa) atualizarMarcadoresMapa();
-      else carregarBibliotecaMapa().then(atualizarMarcadoresMapa).catch(() => {});
+      distanciaEstimada = false;
+      statusDist.textContent = 'Distância e deslocamento atualizados. Arraste o pino no mapa se precisar ajustar o ponto.';
     } catch (erro) {
-      statusDist.textContent = erro.name === 'AbortError'
-        ? 'A rota demorou mais que o esperado. Tente selecionar o endereço novamente.'
-        : 'Não foi possível calcular a rota neste momento. Tente novamente ou confirme pelo WhatsApp.';
-    } finally {
-      clearTimeout(tempoLimite);
+      if (destinoSelecionado !== destinoAtual) return;
+      // Última reserva: linha reta com fator de rua, para nunca ficar sem resposta
+      rotaAtual = null;
+      distanciaAtualKm = distanciaRetaKm(origem, destinoSelecionado) * 1.3;
+      distanciaEstimada = true;
+      statusDist.textContent = 'A rota falhou agora, então mostrei uma estimativa aproximada. Confirme pelo WhatsApp.';
     }
+    atualizarResultado();
+    if (caixaGoogleRota && frameGoogleRota && destinoSelecionado) {
+      const urlGoogle = 'https://maps.google.com/maps?saddr=' +
+        encodeURIComponent(origem.lat + ',' + origem.lon) +
+        '&daddr=' + encodeURIComponent(destinoSelecionado.lat + ',' + destinoSelecionado.lon) +
+        '&dirflg=d&t=m&ie=UTF8&output=embed';
+      if (frameGoogleRota.dataset.url !== urlGoogle) {
+        frameGoogleRota.dataset.url = urlGoogle;
+        frameGoogleRota.src = urlGoogle;
+      }
+    }
+    linkRotaGoogle.href = 'https://www.google.com/maps/dir/?api=1&origin=' +
+      encodeURIComponent('Terminal Integrado de Camaragibe, Camaragibe, PE') +
+      '&destination=' + encodeURIComponent(destinoSelecionado.lat + ',' + destinoSelecionado.lon) +
+      '&travelmode=driving';
+    linkRotaGoogle.hidden = false;
   }
 })();
 </script>
