@@ -333,6 +333,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
   addEventListener('resize', ajustar);
 
   const gotas = [];   // luz fluindo do rastro
+  const faiscas = []; // fogos de artifício
   const ondas = [];   // anéis que correm do toque
   let ultimo = null;
   let corAtual = 0;
@@ -343,13 +344,29 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
       x, y,
       vx: (Math.random() - .5) * .7,
       vy: (Math.random() - .5) * .7 - .25,
-      raio: (26 + Math.random() * 46) * forca,
+      raio: (16 + Math.random() * 28) * forca,
       vida: 1,
       decaimento: .006 + Math.random() * .008,
       cor: cores[corAtual % cores.length]
     });
   };
+  const soltarFogos = (x, y, quantidade, forca) => {
+    for (let i = 0; i < quantidade; i++) {
+      if (faiscas.length > 260) faiscas.shift();
+      const angulo = Math.random() * 6.283;
+      const velocidade = (.6 + Math.random() * 2.6) * forca;
+      faiscas.push({
+        x, y,
+        vx: Math.cos(angulo) * velocidade,
+        vy: Math.sin(angulo) * velocidade - .8,
+        vida: 1,
+        decaimento: .012 + Math.random() * .014,
+        cor: cores[Math.floor(Math.random() * cores.length)]
+      });
+    }
+  };
   const soltarOnda = (x, y) => {
+    soltarFogos(x, y, 42, 1.25);
     ondas.push({ x, y, raio: 6, vida: 1, cor: cores[corAtual % cores.length] });
     corAtual++;
     for (let i = 0; i < 10; i++) soltarGota(x + (Math.random() - .5) * 30, y + (Math.random() - .5) * 30, 1.3);
@@ -365,6 +382,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
                    ultimo.y + (y - ultimo.y) * i / (passos + 1), 1);
       }
       if (distancia > 130) corAtual++;
+      if (distancia > 34) soltarFogos(x, y, 5, .55);
     }
     ultimo = { x, y };
   }, { passive: true });
@@ -381,7 +399,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
     const bx = largura * (.5 + .38 * Math.sin(tempo));
     const by = altura * (.42 + .3 * Math.cos(tempo * .8));
     const brilho = ctx.createRadialGradient(bx, by, 0, bx, by, Math.max(largura, altura) * .55);
-    brilho.addColorStop(0, 'rgba(201,162,75,.10)');
+    brilho.addColorStop(0, 'rgba(201,162,75,.035)');
     brilho.addColorStop(1, 'rgba(201,162,75,0)');
     ctx.fillStyle = brilho;
     ctx.fillRect(0, 0, largura, altura);
@@ -391,7 +409,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
       g.x += g.vx; g.y += g.vy; g.raio += .55; g.vida -= g.decaimento;
       if (g.vida <= 0) { gotas.splice(i, 1); continue; }
       const grad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.raio);
-      grad.addColorStop(0, 'rgba(' + g.cor + ',' + (.20 * g.vida) + ')');
+      grad.addColorStop(0, 'rgba(' + g.cor + ',' + (.07 * g.vida) + ')');
       grad.addColorStop(1, 'rgba(' + g.cor + ',0)');
       ctx.fillStyle = grad;
       ctx.beginPath(); ctx.arc(g.x, g.y, g.raio, 0, 6.283); ctx.fill();
@@ -400,11 +418,22 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
       const o = ondas[i];
       o.raio += 7; o.vida -= .012;
       if (o.vida <= 0) { ondas.splice(i, 1); continue; }
-      ctx.strokeStyle = 'rgba(' + o.cor + ',' + (.5 * o.vida) + ')';
+      ctx.strokeStyle = 'rgba(' + o.cor + ',' + (.28 * o.vida) + ')';
       ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(o.x, o.y, o.raio, 0, 6.283); ctx.stroke();
       ctx.strokeStyle = 'rgba(' + o.cor + ',' + (.22 * o.vida) + ')';
       ctx.beginPath(); ctx.arc(o.x, o.y, o.raio * .72, 0, 6.283); ctx.stroke();
+    }
+    for (let i = faiscas.length - 1; i >= 0; i--) {
+      const f = faiscas[i];
+      f.x += f.vx; f.y += f.vy; f.vy += .045; f.vx *= .985; f.vida -= f.decaimento;
+      if (f.vida <= 0) { faiscas.splice(i, 1); continue; }
+      ctx.strokeStyle = 'rgba(' + f.cor + ',' + (.75 * f.vida) + ')';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(f.x, f.y);
+      ctx.lineTo(f.x - f.vx * 3.2, f.y - f.vy * 3.2);
+      ctx.stroke();
     }
     ctx.globalCompositeOperation = 'source-over';
   };

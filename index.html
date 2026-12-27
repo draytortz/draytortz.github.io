@@ -391,6 +391,10 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
 .mapa-dica,.mapa-zoom{z-index:3}
 #rota-auto{animation:rota-correndo 1.1s linear infinite}
 </style>
+
+<style id="mapa-metropolitano">
+.mapa-embutido .ponto-bairro{r:6}
+</style>
 </head>
 <body>
 <a class="pular" href="#catalogos">Pular para os catálogos</a>
@@ -501,25 +505,36 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
 </div>
 <div class="google-rota" id="google-rota">
 <svg class="mapa-embutido" id="mapa-miniatura" role="application" aria-label="Mapa interativo da área de atendimento. Toque em um bairro ou ponto para calcular o deslocamento." viewBox="0 0 900 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<rect width="900" height="450" fill="#e8e3d5"/>
-<path d="M0 330 C180 300 260 360 430 335 C620 308 760 350 900 318 L900 450 L0 450 Z" fill="#b9d2e0"/>
-<path d="M0 120 L900 70 M0 210 L900 180 M0 300 L900 265" stroke="#ffffff" stroke-width="16"/>
-<path d="M140 0 L230 450 M360 0 L420 450 M590 0 L640 450 M780 0 L800 450" stroke="#ffffff" stroke-width="12"/>
-<path d="M0 165 C240 140 520 205 900 130" stroke="#f2c14e" stroke-width="10" fill="none"/>
-<path d="M60 450 C220 300 430 250 900 210" stroke="#f7f3e8" stroke-width="8" fill="none"/>
+<rect width="900" height="450" fill="#ece5d3"/>
+<path d="M690 0 C660 90 700 150 675 230 C655 295 690 370 665 450 L900 450 L900 0 Z" fill="#b9d2e0"/>
+<path d="M690 0 C660 90 700 150 675 230 C655 295 690 370 665 450" stroke="#8fb6c9" stroke-width="4" fill="none"/>
+<path d="M0 210 C200 195 420 205 675 225" stroke="#f2c14e" stroke-width="9" fill="none"/>
+<path d="M330 450 C335 340 330 250 345 120 C350 70 370 30 400 0" stroke="#ffffff" stroke-width="11" fill="none"/>
+<path d="M520 450 C530 350 545 260 575 180 C600 115 640 60 690 20" stroke="#ffffff" stroke-width="11" fill="none"/>
+<path d="M60 330 C220 300 430 320 665 345" stroke="#ffffff" stroke-width="9" fill="none"/>
+<path d="M120 60 C300 95 500 80 680 105" stroke="#ffffff" stroke-width="9" fill="none"/>
+<path d="M0 400 C180 360 380 385 560 360 C620 352 645 360 665 375" stroke="#a8c8dc" stroke-width="12" fill="none"/>
 <g font-family="Arial,sans-serif" fill="#5a5344">
-<text x="330" y="105" font-size="30" font-weight="700">Camaragibe</text>
-<text x="120" y="255" font-size="22">Timbi</text>
-<text x="640" y="250" font-size="22">Viana</text>
-<text x="470" y="385" font-size="20">Rio Capibaribe</text>
-<text x="95" y="80" font-size="20">Alberto Maia</text>
-<text x="700" y="95" font-size="20">Tabatinga</text>
+<text x="770" y="215" font-size="21" font-style="italic" fill="#5f8296">Oceano</text>
+<text x="760" y="242" font-size="21" font-style="italic" fill="#5f8296">Atlântico</text>
+<text x="560" y="205" font-size="27" font-weight="700">Recife</text>
+<text x="585" y="128" font-size="20">Olinda</text>
+<text x="540" y="62" font-size="19">Paulista</text>
+<text x="430" y="28" font-size="17">Abreu e Lima</text>
+<text x="500" y="315" font-size="20">Jaboatão</text>
+<text x="478" y="340" font-size="16">dos Guararapes</text>
+<text x="205" y="168" font-size="22" font-weight="700">Camaragibe</text>
+<text x="70" y="205" font-size="19">São Lourenço</text>
+<text x="88" y="228" font-size="16">da Mata</text>
+<text x="120" y="345" font-size="18">Moreno</text>
+<text x="300" y="420" font-size="17">Rio Capibaribe</text>
+<text x="30" y="40" font-size="16">Aldeia</text>
 </g>
-<line id="rota-auto" x1="370" y1="212" x2="370" y2="212" stroke="#c9a24b" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 13" style="display:none"/>
-<circle class="pulso" id="pulso-auto" cx="370" cy="212" r="14" style="display:none"/>
-<line id="rota-linha" x1="370" y1="212" x2="370" y2="212" stroke="#c9a24b" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14" style="display:none"/>
-<circle class="pulso" cx="370" cy="212" r="14"/><circle class="pulso atrasado" cx="370" cy="212" r="14"/><circle cx="370" cy="212" r="14" fill="#c0392b" stroke="#fff" stroke-width="5"/>
-<circle class="pulso" id="destino-pulso" cx="370" cy="212" r="14" style="display:none"/><circle id="destino-pino" cx="370" cy="212" r="14" fill="#17120d" stroke="#c9a24b" stroke-width="5" style="display:none"/>
+<line id="rota-auto" x1="330" y1="190" x2="330" y2="190" stroke="#c9a24b" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 13" style="display:none"/>
+<circle class="pulso" id="pulso-auto" cx="330" cy="190" r="14" style="display:none"/>
+<line id="rota-linha" x1="330" y1="190" x2="330" y2="190" stroke="#c9a24b" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14" style="display:none"/>
+<circle class="pulso" cx="330" cy="190" r="14"/><circle class="pulso atrasado" cx="330" cy="190" r="14"/><circle cx="330" cy="190" r="14" fill="#c0392b" stroke="#fff" stroke-width="5"/>
+<circle class="pulso" id="destino-pulso" cx="330" cy="190" r="14" style="display:none"/><circle id="destino-pino" cx="330" cy="190" r="14" fill="#17120d" stroke="#c9a24b" stroke-width="5" style="display:none"/>
 </svg>
 <div class="mapa-dica" id="mapa-dica">Toque num bairro ou ponto do mapa</div>
 <div class="mapa-zoom"><button id="mapa-mais" type="button" aria-label="Aproximar o mapa">+</button><button id="mapa-menos" type="button" aria-label="Afastar o mapa">−</button></div>
@@ -833,12 +848,12 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
     const dica = document.getElementById('mapa-dica');
     if (!svg) return;
     const projetar = (lat, lon) => ({
-      x: Math.max(20, Math.min(880, 370 + (lon - origem.lon) * 4200)),
-      y: Math.max(20, Math.min(430, 212 - (lat - origem.lat) * 4200))
+      x: Math.max(20, Math.min(880, 330 + (lon - origem.lon) * 1600)),
+      y: Math.max(20, Math.min(430, 190 - (lat - origem.lat) * 1600))
     });
     const desprojetar = (x, y) => ({
-      lat: origem.lat - (y - 212) / 4200,
-      lon: origem.lon + (x - 370) / 4200
+      lat: origem.lat - (y - 190) / 1600,
+      lon: origem.lon + (x - 330) / 1600
     });
     const NS = 'http://www.w3.org/2000/svg';
     LOCAIS_PROXIMOS.forEach(local => {
@@ -949,8 +964,8 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
     const linha = document.getElementById('rota-linha');
     const pino = document.getElementById('destino-pino');
     if (linha && pino) {
-      const x = Math.max(45, Math.min(855, 370 + (lon - origem.lon) * 4200));
-      const y = Math.max(45, Math.min(405, 212 - (lat - origem.lat) * 4200));
+      const x = Math.max(30, Math.min(870, 330 + (lon - origem.lon) * 1600));
+      const y = Math.max(30, Math.min(420, 190 - (lat - origem.lat) * 1600));
       linha.setAttribute('x2', x); linha.setAttribute('y2', y);
       linha.style.display = '';
       pino.setAttribute('cx', x); pino.setAttribute('cy', y);
@@ -1335,6 +1350,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
   addEventListener('resize', ajustar);
 
   const gotas = [];   // luz fluindo do rastro
+  const faiscas = []; // fogos de artifício
   const ondas = [];   // anéis que correm do toque
   let ultimo = null;
   let corAtual = 0;
@@ -1345,13 +1361,29 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
       x, y,
       vx: (Math.random() - .5) * .7,
       vy: (Math.random() - .5) * .7 - .25,
-      raio: (26 + Math.random() * 46) * forca,
+      raio: (16 + Math.random() * 28) * forca,
       vida: 1,
       decaimento: .006 + Math.random() * .008,
       cor: cores[corAtual % cores.length]
     });
   };
+  const soltarFogos = (x, y, quantidade, forca) => {
+    for (let i = 0; i < quantidade; i++) {
+      if (faiscas.length > 260) faiscas.shift();
+      const angulo = Math.random() * 6.283;
+      const velocidade = (.6 + Math.random() * 2.6) * forca;
+      faiscas.push({
+        x, y,
+        vx: Math.cos(angulo) * velocidade,
+        vy: Math.sin(angulo) * velocidade - .8,
+        vida: 1,
+        decaimento: .012 + Math.random() * .014,
+        cor: cores[Math.floor(Math.random() * cores.length)]
+      });
+    }
+  };
   const soltarOnda = (x, y) => {
+    soltarFogos(x, y, 42, 1.25);
     ondas.push({ x, y, raio: 6, vida: 1, cor: cores[corAtual % cores.length] });
     corAtual++;
     for (let i = 0; i < 10; i++) soltarGota(x + (Math.random() - .5) * 30, y + (Math.random() - .5) * 30, 1.3);
@@ -1367,6 +1399,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
                    ultimo.y + (y - ultimo.y) * i / (passos + 1), 1);
       }
       if (distancia > 130) corAtual++;
+      if (distancia > 34) soltarFogos(x, y, 5, .55);
     }
     ultimo = { x, y };
   }, { passive: true });
@@ -1383,7 +1416,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
     const bx = largura * (.5 + .38 * Math.sin(tempo));
     const by = altura * (.42 + .3 * Math.cos(tempo * .8));
     const brilho = ctx.createRadialGradient(bx, by, 0, bx, by, Math.max(largura, altura) * .55);
-    brilho.addColorStop(0, 'rgba(201,162,75,.10)');
+    brilho.addColorStop(0, 'rgba(201,162,75,.035)');
     brilho.addColorStop(1, 'rgba(201,162,75,0)');
     ctx.fillStyle = brilho;
     ctx.fillRect(0, 0, largura, altura);
@@ -1393,7 +1426,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
       g.x += g.vx; g.y += g.vy; g.raio += .55; g.vida -= g.decaimento;
       if (g.vida <= 0) { gotas.splice(i, 1); continue; }
       const grad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.raio);
-      grad.addColorStop(0, 'rgba(' + g.cor + ',' + (.20 * g.vida) + ')');
+      grad.addColorStop(0, 'rgba(' + g.cor + ',' + (.07 * g.vida) + ')');
       grad.addColorStop(1, 'rgba(' + g.cor + ',0)');
       ctx.fillStyle = grad;
       ctx.beginPath(); ctx.arc(g.x, g.y, g.raio, 0, 6.283); ctx.fill();
@@ -1402,11 +1435,22 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
       const o = ondas[i];
       o.raio += 7; o.vida -= .012;
       if (o.vida <= 0) { ondas.splice(i, 1); continue; }
-      ctx.strokeStyle = 'rgba(' + o.cor + ',' + (.5 * o.vida) + ')';
+      ctx.strokeStyle = 'rgba(' + o.cor + ',' + (.28 * o.vida) + ')';
       ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(o.x, o.y, o.raio, 0, 6.283); ctx.stroke();
       ctx.strokeStyle = 'rgba(' + o.cor + ',' + (.22 * o.vida) + ')';
       ctx.beginPath(); ctx.arc(o.x, o.y, o.raio * .72, 0, 6.283); ctx.stroke();
+    }
+    for (let i = faiscas.length - 1; i >= 0; i--) {
+      const f = faiscas[i];
+      f.x += f.vx; f.y += f.vy; f.vy += .045; f.vx *= .985; f.vida -= f.decaimento;
+      if (f.vida <= 0) { faiscas.splice(i, 1); continue; }
+      ctx.strokeStyle = 'rgba(' + f.cor + ',' + (.75 * f.vida) + ')';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(f.x, f.y);
+      ctx.lineTo(f.x - f.vx * 3.2, f.y - f.vy * 3.2);
+      ctx.stroke();
     }
     ctx.globalCompositeOperation = 'source-over';
   };
