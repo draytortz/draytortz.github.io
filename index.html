@@ -979,6 +979,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
     if (menos) menos.addEventListener('click', () => aplicarZoom(1.38));
   })();
 
+  window.selecionarDestino = selecionarDestino;
   function selecionarDestino(lat, lon, nome, fonte) {
     destinoSelecionado = { lat, lon, nome, fonte: fonte || '' };
     const linha = document.getElementById('rota-linha');
@@ -1638,6 +1639,9 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
 #mapa-uber .tile{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none}
 #mapa-uber .sobre{position:absolute;inset:0;z-index:2;pointer-events:none}
 #google-rota .mapa-camadas,#google-rota .mapa-zoom,#google-rota .mapa-recentrar{z-index:5}
+#mapa-uber .agulha{position:absolute;left:50%;top:50%;z-index:4;width:34px;height:46px;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+#mapa-uber .agulha::before{content:'';position:absolute;left:50%;top:0;width:30px;height:30px;transform:translateX(-50%);background:#17120d;border:3.5px solid #c9a24b;border-radius:50% 50% 50% 0;rotate:-45deg}
+#mapa-uber .agulha::after{content:'';position:absolute;left:50%;top:11px;width:11px;height:11px;transform:translateX(-50%);background:#c9a24b;border-radius:50%}
 #mapa-uber .atribuicao{position:absolute;right:6px;bottom:4px;z-index:3;font:10px Arial,sans-serif;color:#5a5344;background:rgba(255,255,255,.65);padding:1px 5px;border-radius:3px;pointer-events:none}
 </style>
 <script id="mapa-uber">
@@ -1651,6 +1655,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
   svg.setAttribute('class','sobre'); mapa.appendChild(svg);
   var atr=document.createElement('div'); atr.className='atribuicao';
   atr.textContent='Mapa: Esri, OpenStreetMap'; mapa.appendChild(atr);
+  var agulha=document.createElement('div'); agulha.className='agulha'; mapa.appendChild(agulha);
 
   var ORIGEM={lat:-8.0247,lon:-34.9974};
   var estado={lat:-8.035,lon:-34.965,zoom:12,camada:'mapa'};
@@ -1711,16 +1716,15 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
     svg.setAttribute('viewBox','0 0 '+mapa.clientWidth+' '+mapa.clientHeight);
     while(svg.firstChild) svg.removeChild(svg.firstChild);
     var o=tela(ORIGEM.lat,ORIGEM.lon);
-    if(destino){
-      var d=tela(destino.lat,destino.lon);
-      svg.appendChild(el('line',{x1:o.x,y1:o.y,x2:d.x,y2:d.y,stroke:'#c9a24b','stroke-width':6,'stroke-linecap':'round','stroke-dasharray':'2 12'}));
-      svg.appendChild(el('path',{d:'M '+d.x+' '+d.y+' L '+(d.x-11)+' '+(d.y-26)+' A 13 13 0 1 1 '+(d.x+11)+' '+(d.y-26)+' Z',fill:'#17120d',stroke:'#c9a24b','stroke-width':3.5,'stroke-linejoin':'round'}));
-      svg.appendChild(el('circle',{cx:d.x,cy:d.y-30,r:5.5,fill:'#c9a24b'}));
-    }
-    svg.appendChild(el('circle',{cx:o.x,cy:o.y,r:17,fill:'none',stroke:'#c0392b','stroke-width':2,opacity:.45}));
-    svg.appendChild(el('circle',{cx:o.x,cy:o.y,r:10,fill:'#c0392b',stroke:'#fff','stroke-width':4}));
   }
   function desenhar(){ desenharTiles(); desenharSobre(); }
+  var timerCalculo=null;
+  function agendarCalculo(){
+    clearTimeout(timerCalculo);
+    timerCalculo=setTimeout(function(){
+      if(window.selecionarDestino) window.selecionarDestino(estado.lat,estado.lon,'Local marcado no mapa','mapa');
+    },650);
+  }
   function zoomPara(novoZoom,px,py){
     novoZoom=Math.max(10,Math.min(18,novoZoom));
     if(px===undefined){px=mapa.clientWidth/2;py=mapa.clientHeight/2;}
@@ -1730,7 +1734,7 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
     var p=mundo(antes.lat,antes.lon,estado.zoom);
     var centro=latLon(p.x-(px-mapa.clientWidth/2),p.y-(py-mapa.clientHeight/2),estado.zoom);
     estado.lat=centro.lat; estado.lon=centro.lon;
-    ultimoToque=Date.now(); desenhar();
+    ultimoToque=Date.now(); desenhar(); agendarCalculo();
   }
   var ponteiros={}, arrastou=false, inicio=null, pinca=null;
   mapa.addEventListener('pointerdown',function(e){
@@ -1763,12 +1767,13 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
   function soltar(e){
     var eraClique=!arrastou && Object.keys(ponteiros).length===1;
     delete ponteiros[e.pointerId]; pinca=null;
+    if(!eraClique) agendarCalculo();
     if(eraClique){
       var r=mapa.getBoundingClientRect();
       var c=mundo(estado.lat,estado.lon,estado.zoom);
       var p=latLon(c.x+(e.clientX-r.left)-mapa.clientWidth/2,
                    c.y+(e.clientY-r.top)-mapa.clientHeight/2,estado.zoom);
-      if(typeof selecionarDestino==='function') selecionarDestino(p.lat,p.lon,'Destino no mapa','mapa');
+      estado.lat=p.lat; estado.lon=p.lon; desenhar(); agendarCalculo();
     }
   }
   mapa.addEventListener('pointerup',soltar);
@@ -1800,13 +1805,6 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
       desenhar();
     });
   });
-  if(typeof selecionarDestino==='function'){
-    var original=selecionarDestino;
-    selecionarDestino=function(lat,lon,nome,fonte){
-      destino={lat:lat,lon:lon}; ultimoToque=Date.now(); desenharSobre();
-      return original(lat,lon,nome,fonte);
-    };
-  }
   addEventListener('resize',desenhar);
   desenhar();
 })();
