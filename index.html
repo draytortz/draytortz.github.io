@@ -21,7 +21,11 @@ section{max-width:900px;margin:auto;padding:72px 16px}
 .galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;perspective:900px}
 .card{aspect-ratio:3/4;border-radius:12px;background:var(--card) center/cover;border:1px solid #3a3326;display:flex;align-items:end;padding:16px;font-weight:700;transition:transform .15s ease-out;box-shadow:0 14px 30px #0008}
 li{list-style:none;display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #333}
-.aviso{text-align:center;font-size:.85rem;opacity:.7;padding:24px 16px}
+.aviso{text-align:center;font-size:.95rem;opacity:.98;padding:30px 16px 34px;line-height:1.7}
+.aviso strong{color:var(--ouro);font-weight:700;letter-spacing:.03em}
+.aviso .cnpj{color:var(--ouro);font-size:.9rem;letter-spacing:.02em}
+.aviso .corp{font-size:.78rem;opacity:.65}
+.parcerias p{margin:8px 0}
 h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400}
 h1{font-size:clamp(2.5rem,12vw,6rem);letter-spacing:.04em}
 h1 small{display:block;font-size:max(1rem,.28em);color:var(--ouro);letter-spacing:.18em;margin-bottom:16px}
@@ -54,6 +58,41 @@ h1 small{display:block;font-size:max(1rem,.28em);color:var(--ouro);letter-spacin
 .historia-topo p{font-size:clamp(.8rem,2.4vw,1.02rem);line-height:1.4;margin-top:3px}
 .historia-topo strong{color:var(--ouro)}
 @media(max-width:480px){.historia-topo{top:8px;padding:9px 10px}}
+.calc{margin-top:24px;padding:20px;border:1px solid #c9a24b66;border-radius:4px;background:var(--card)}
+.calc h3{color:var(--ouro);margin-bottom:6px;font-weight:600}
+.calc .calc-desc{font-size:.85rem;opacity:.85;margin-bottom:10px}
+.calc label{display:block;font-size:.85rem;margin:12px 0 6px;color:var(--texto)}
+.calc select,.calc input{width:100%;padding:10px 12px;font:inherit;color:var(--texto);background:var(--fundo);border:1px solid #c9a24b66;border-radius:4px;box-sizing:border-box}
+.calc select option{background:#1e1e1e;color:var(--texto)}
+.calc .copiar{width:100%;text-align:center;margin-top:14px}
+.calc-result{margin-top:14px;font-weight:600;color:var(--ouro);line-height:1.5}
+.calc .calc-zap{display:none;text-align:center;margin-top:14px}
+.exemplos-frete{font-size:.85rem;opacity:.85;margin:8px 0 0;line-height:1.5}
+.num-cartao{display:inline-block;background:var(--ouro);color:#121212;font-weight:700;font-size:.72rem;letter-spacing:.04em;padding:2px 9px;border-radius:999px;margin-bottom:6px}
+.condicoes{margin-top:22px;padding:18px 20px;border:1px solid #c9a24b66;border-radius:8px;background:var(--card)}
+.condicoes h3{color:var(--ouro);margin-bottom:10px}
+.condicoes ul{list-style:none;padding:0;margin:0}
+.condicoes li{margin:8px 0;font-size:.9rem;line-height:1.5}
+.aviso-concordo{margin-top:10px;color:var(--ouro);font-size:.85rem}
+.concordo{display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:.8rem;line-height:1.4;opacity:.92}
+.concordo input{margin-top:3px}
+.plano .botao{opacity:.45;pointer-events:none}
+.plano .botao.liberado{opacity:1;pointer-events:auto}
+.cadastro{margin-top:22px;background:var(--card);border:1px solid #c9a24b66;border-radius:14px;padding:20px}
+.cadastro h3{color:var(--ouro)}
+.cadastro-desc{font-size:.9rem;line-height:1.5;opacity:.9;margin-top:8px}
+.cadastro label{display:block;margin:12px 0;font-size:.9rem}
+.cadastro input,.cadastro textarea,.cadastro select{width:100%;margin-top:6px;background:#121212;color:var(--texto);border:1px solid #4a4028;border-radius:8px;padding:10px;font-size:.95rem}
+.cadastro textarea{resize:vertical}
+.cadastro .botao{margin-top:14px;border:1px solid var(--ouro);background:transparent;color:var(--ouro);cursor:pointer}
+.cadastro-erro{color:#e08a8a;font-size:.85rem;min-height:1.1em;margin-top:8px}
+.cadastro-oculto{display:none}
+.cadastro-ok h4{color:var(--ouro);margin:10px 0}
+.cadastro-atencao{font-size:.88rem;line-height:1.55;opacity:.9;margin-top:10px}
+.botao-sec{background:transparent;color:var(--ouro);border:1px solid var(--ouro);border-radius:10px;padding:10px 16px;font-size:.9rem;cursor:pointer;margin-top:12px}
+.lembrete-numero{margin:10px 0 4px;font-size:.9rem;color:var(--ouro)}
+.calc-maps-aviso{margin-top:10px;font-size:.85rem;color:var(--ouro);line-height:1.45}
+#calc-rota{display:none;margin-top:10px}
 </style>
 </head>
 <body>
@@ -138,10 +177,30 @@ h1 small{display:block;font-size:max(1rem,.28em);color:var(--ouro);letter-spacin
 <section id="marcar">
   <h2>Agendar horário</h2>
   <p id="corte-escolhido" class="escolhido" aria-live="polite">Escolha um corte acima ou consulte os horários disponíveis.</p>
+  <p class="lembrete-numero">Ao fechar no WhatsApp, informe o <strong>Nº do cartão</strong> do catálogo (ex.: Nº 7) junto com o estilo escolhido.</p>
   <p>Atendimento em domicílio, das 8h às 11h. Escolha um horário livre na agenda.</p>
+  <div class="calc" id="calc-desloc">
+    <h3>Agendamento com valor automático</h3>
+    <p class="calc-desc">Escolha o serviço e digite seu endereço. Calculamos o deslocamento e abrimos o WhatsApp com o agendamento preenchido.</p>
+    <label for="calc-servico">Serviço</label>
+    <select id="calc-servico">
+      <option value="50" data-nome="Corte">Corte — R$ 50</option>
+      <option value="40" data-nome="Corte infantil">Corte infantil — R$ 40</option>
+      <option value="30" data-nome="Barba">Barba — R$ 30</option>
+      <option value="70" data-nome="Casadinha (corte + barba)">Casadinha: corte + barba — R$ 70</option>
+    </select>
+    <label for="calc-endereco">Seu endereço (rua, bairro, cidade)</label>
+    <input id="calc-endereco" type="text" placeholder="Ex.: Rua das Flores, Vera Cruz, Camaragibe, PE">
+    <button type="button" class="copiar" id="calc-maps">Calcular deslocamento e ver total</button>
+    <p class="calc-maps-aviso" id="calc-maps-aviso" aria-live="polite"></p>
+    <p class="calc-result" id="calc-resultado" aria-live="polite">Escolha o serviço e informe o endereço para ver o total.</p>
+    <a class="botao calc-zap" id="calc-zap" target="_blank" rel="noopener">Preencher agendamento no WhatsApp</a>
+    <a class="zap" id="calc-rota" target="_blank" rel="noopener">Ver trajeto no Google Maps</a>
+  </div>
   <div class="sinal">
     <p><strong>Sinal de R$ 20 via Pix</strong></p>
     <p>A reserva só é confirmada após o pagamento. Envie o comprovante pelo WhatsApp em até 1 hora. Cancelamentos com pelo menos 12h de antecedência têm o sinal devolvido.</p>
+    <p><em>Este sinal é só para cortes avulsos. Assinantes não pagam taxa de cadastro ou sinal prévio.</em></p>
     <button type="button" class="copiar" id="copiar">Copiar chave Pix</button>
   </div>
   <p><a class="botao" href="https://calendar.app.google/3pdmnzk8Y2zMJPra7" target="_blank" rel="noopener">Ver horários livres</a></p>
@@ -153,21 +212,79 @@ h1 small{display:block;font-size:max(1rem,.28em);color:var(--ouro);letter-spacin
   <h2>Assinaturas Draytortz</h2>
   <p>Seu corte em dia, no conforto de casa. Escolha seu plano.</p>
   <div class="planos">
-    <article class="plano"><h3>Mensal</h3><p class="preco">R$ 90</p><p>Vigência de 1 mês</p><p><strong>Até 2 cortes masculinos em domicílio por mês</strong></p><p>Assinatura pessoal e intransferível.</p><a class="botao" href="https://wa.me/5581981941944?text=Ol%C3%A1%2C%20Draytortz%21%20Quero%20contratar%20a%20assinatura%20mensal%20de%20R%24%2090%2C%20com%20at%C3%A9%202%20cortes%20em%20domic%C3%ADlio%20por%20m%C3%AAs." target="_blank" rel="noopener">Solicitar mensal</a></article>
-    <article class="plano"><h3>Semestral</h3><p class="preco">R$ 480</p><p>Vigência de 6 meses</p><p><strong>Até 2 cortes masculinos em domicílio por mês</strong></p><p>Assinatura pessoal e intransferível.</p><a class="botao" href="https://wa.me/5581981941944?text=Ol%C3%A1%2C%20Draytortz%21%20Quero%20contratar%20a%20assinatura%20semestral%20de%20R%24%20480%2C%20com%20at%C3%A9%202%20cortes%20em%20domic%C3%ADlio%20por%20m%C3%AAs." target="_blank" rel="noopener">Solicitar semestral</a></article>
-    <article class="plano"><h3>Anual</h3><p class="preco">R$ 900</p><p>Vigência de 12 meses</p><p><strong>Até 2 cortes masculinos em domicílio por mês</strong></p><p>Assinatura pessoal e intransferível.</p><a class="botao" href="https://wa.me/5581981941944?text=Ol%C3%A1%2C%20Draytortz%21%20Quero%20contratar%20a%20assinatura%20anual%20de%20R%24%20900%2C%20com%20at%C3%A9%202%20cortes%20em%20domic%C3%ADlio%20por%20m%C3%AAs." target="_blank" rel="noopener">Solicitar anual</a></article>
+    <article class="plano"><h3>Mensal</h3><p class="preco">R$ 90</p><p>Vigência de 1 mês</p><p><strong>Até 2 cortes masculinos em domicílio por mês</strong></p><p>Assinatura pessoal e intransferível.</p><label class="concordo"><input type="checkbox" class="concordo-cx"> Li e concordo com a regra: cancelamento com aviso de 12h e valores já pagos não reembolsados.</label><button type="button" class="botao cadastro-plano" data-plano="Mensal" data-preco="R$ 90">Pré-cadastrar sem sinal</button></article>
+    <article class="plano"><h3>Semestral</h3><p class="preco">R$ 480</p><p>Vigência de 6 meses</p><p><strong>Até 2 cortes masculinos em domicílio por mês</strong></p><p>Assinatura pessoal e intransferível.</p><label class="concordo"><input type="checkbox" class="concordo-cx"> Li e concordo com a regra: cancelamento com aviso de 12h e valores já pagos não reembolsados.</label><button type="button" class="botao cadastro-plano" data-plano="Semestral" data-preco="R$ 480">Pré-cadastrar sem sinal</button></article>
+    <article class="plano"><h3>Anual</h3><p class="preco">R$ 900</p><p>Vigência de 12 meses</p><p><strong>Até 2 cortes masculinos em domicílio por mês</strong></p><p>Assinatura pessoal e intransferível.</p><label class="concordo"><input type="checkbox" class="concordo-cx"> Li e concordo com a regra: cancelamento com aviso de 12h e valores já pagos não reembolsados.</label><button type="button" class="botao cadastro-plano" data-plano="Anual" data-preco="R$ 900">Pré-cadastrar sem sinal</button></article>
   </div>
   <p class="catalogo-ajuda">Os planos incluem até 2 cortes masculinos por mês, com agendamento conforme disponibilidade. Assinaturas individuais e intransferíveis. Consulte a área de atendimento e demais condições pelo WhatsApp.</p>
+  <div class="condicoes">
+    <h3>Regras da assinatura</h3>
+    <ul>
+      <li><strong>Não precisa de sinal:</strong> após a matrícula no plano, o agendamento do horário não exige sinal prévio. O sinal já está incluso no valor do plano.</li>
+      <li><strong>Cancelamento:</strong> avise pelo WhatsApp com pelo menos <strong>12 horas</strong> de antecedência do corte agendado.</li>
+      <li><strong>Valores já pagos não são reembolsados;</strong> os cortes do período podem ser usados até o encerramento da assinatura.</li>
+      <li>Plano pessoal e intransferível, com cortes agendados conforme a disponibilidade da agenda.</li>
+    </ul>
+    <p class="aviso-concordo" aria-live="polite"></p>
+  </div>
+
+  <div id="cadastro" class="cadastro">
+    <h3>Pré-cadastro de assinante (sem sinal)</h3>
+    <p class="cadastro-desc">Preencha direto no site. Não há taxa de cadastro nem sinal prévio: o valor do plano é cobrado na primeira mensalidade. Ao concluir, o pré-cadastro fica registrado e uma mensagem com os dados é aberta automaticamente no WhatsApp. Você concorda com a regra de cancelamento com aviso de 12h e com valores já pagos não reembolsados.</p>
+    <form id="form-cadastro" novalidate onsubmit="return false">
+      <label>Nome completo
+        <input type="text" name="nome" placeholder="Seu nome">
+      </label>
+      <label>Telefone / WhatsApp
+        <input type="tel" name="telefone" placeholder="(81) 9____-____">
+      </label>
+      <label>Endereço de atendimento (rua, número, bairro e cidade)
+        <textarea name="endereco" rows="2" placeholder="Ex.: Rua das Flores, 12, Vera Cruz, Camaragibe - PE"></textarea>
+      </label>
+      <label>Plano
+        <select name="plano">
+          <option value="Mensal|R$ 90">Mensal — R$ 90 / mês</option>
+          <option value="Semestral|R$ 480">Semestral — R$ 480 / 6 meses</option>
+          <option value="Anual|R$ 900">Anual — R$ 900 / 12 meses</option>
+        </select>
+      </label>
+      <label class="concordo"><input type="checkbox" id="cad-permitir"> Permito guardar meus dados neste aparelho para agilizar o próximo pré-cadastro.</label>
+      <p class="cadastro-erro" id="cadastro-erro" aria-live="polite"></p>
+      <button type="submit" class="botao">Concluir pré-cadastro e enviar dados no WhatsApp</button>
+    </form>
+    <div id="cadastro-ok" class="cadastro-oculto">
+      <h4>Pré-cadastro recebido!</h4>
+      <p id="cadastro-resumo"></p>
+      <p class="cadastro-atencao">Seu pré-cadastro foi concluído direto no site e a mensagem com os dados abriu no WhatsApp. Os dados ficam guardados neste aparelho apenas com a permissão marcada acima; nenhum sinal ou taxa de cadastro foi cobrado — o pagamento do plano ocorre na primeira mensalidade. Regra: cancelamento com aviso de 12h de antecedência; valores já pagos não reembolsados.</p>
+      <p><a id="cadastro-zap" class="zap" href="#" target="_blank" rel="noopener">Reabrir a mensagem do WhatsApp com esses dados</a></p>
+      <button type="button" id="cadastro-novo" class="botao-sec">Fazer outro pré-cadastro</button>
+    </div>
+  </div>
 </section>
 
-<p class="aviso">Draytortz 2027</p>
+<section id="parcerias" class="parcerias">
+  <h2>Parcerias e consultoria</h2>
+  <p>Proposta de parceria comercial ou consultoria técnica em barbearia? Toque no assunto que o WhatsApp abre com a mensagem pronta.</p>
+  <p><a class="botao" href="https://wa.me/5581981941944?text=Ol%C3%A1%2C%20Draytortz%21%20Tenho%20uma%20proposta%20de%20parceria%20comercial.%20Podemos%20conversar%3F" target="_blank" rel="noopener">Parceria comercial</a></p>
+  <p><a class="botao" href="https://wa.me/5581981941944?text=Ol%C3%A1%2C%20Draytortz%21%20Quero%20consultoria%20t%C3%A9cnica%20em%20barbearia%20(como%20funciona%2C%20valor%20e%20dias%20dispon%C3%ADveis)." target="_blank" rel="noopener">Consultoria técnica</a></p>
+</section>
+
+<p class="aviso"><strong>Draytortz 2027</strong> · <span class="cnpj">CNPJ 34.701.687/0001-04</span> · <span class="corp">Corporação</span></p>
 
 <script>
+const cartaoCards = [...document.querySelectorAll('.galeria .card')];
+cartaoCards.forEach((c, i) => {
+  c.dataset.numero = i + 1;
+  const sel = document.createElement('span');
+  sel.className = 'num-cartao';
+  sel.textContent = 'Nº ' + (i + 1);
+  c.prepend(sel);
+});
 document.querySelectorAll('.galeria .card').forEach(link => {
   link.addEventListener('click', () => {
     document.querySelectorAll('.galeria .card').forEach(x => x.classList.remove('selecionado'));
     link.classList.add('selecionado');
-    document.getElementById('corte-escolhido').textContent = 'Estilo escolhido: ' + link.dataset.corte + '. Consulte os horários e informe o estilo ao agendar.';
+    document.getElementById('corte-escolhido').textContent = 'Estilo Nº ' + link.dataset.numero + ' — ' + link.dataset.corte + '. Ao chamar no WhatsApp, informe o Nº ' + link.dataset.numero + ' do catálogo.';
   });
 });
 const copiar = document.getElementById('copiar');
@@ -203,6 +320,174 @@ if (!calmo) {
 
 
 }
+const servicoSel = document.getElementById('calc-servico');
+const resultado = document.getElementById('calc-resultado');
+const zapLink = document.getElementById('calc-zap');
+const endInput = document.getElementById('calc-endereco');
+const mapsBtn = document.getElementById('calc-maps');
+const mapsAviso = document.getElementById('calc-maps-aviso');
+const rotaLink = document.getElementById('calc-rota');
+const fmtMoeda = v => 'R$ ' + v.toFixed(2).replace('.', ',');
+const BASE = { lat: -8.2905, lng: -35.9693, texto: 'Camaragibe, PE, Brasil' };
+const REGIAO = { minLon: -36.4, maxLon: -35.3, minLat: -8.6, maxLat: -7.5 };
+function pontoValido(lat, lon) {
+  return isFinite(lat) && isFinite(lon) && lat >= REGIAO.minLat && lat <= REGIAO.maxLat && lon >= REGIAO.minLon && lon <= REGIAO.maxLon;
+}
+function kmReta(a, b) {
+  const R = 6371;
+  const aLon = a.lng != null ? a.lng : a.lon;
+  const bLon = b.lon != null ? b.lon : b.lng;
+  const dLat = (b.lat - a.lat) * Math.PI / 180;
+  const dLon = (bLon - aLon) * Math.PI / 180;
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+}
+function fecharAgendamento(nome, preco, km, endereco) {
+  const extra = Math.max(0, km - 10);
+  const desloc = Math.round(extra * 2.5 * 100) / 100;
+  const total = Math.round((preco + desloc) * 100) / 100;
+  if (desloc === 0) {
+    resultado.textContent = nome + ': ' + fmtMoeda(preco) + ' com deslocamento grátis. Total ' + fmtMoeda(total) + '.';
+  } else {
+    resultado.textContent = nome + ': ' + fmtMoeda(preco) + ' + deslocamento ' + fmtMoeda(desloc) + '. Total ' + fmtMoeda(total) + '.';
+  }
+  const trecho = desloc === 0 ? 'Deslocamento grátis.' : 'Deslocamento de ' + fmtMoeda(desloc) + '.';
+  const msg = 'Olá, Draytortz! Quero agendar ' + nome + '. Endereço: ' + endereco + '. ' + trecho + ' Total ' + fmtMoeda(total) + '.';
+  zapLink.href = 'https://wa.me/5581981941944?text=' + encodeURIComponent(msg);
+  zapLink.style.display = 'inline-block';
+}
+mapsBtn.addEventListener('click', async () => {
+  const q = endInput.value.trim();
+  const opt = servicoSel.options[servicoSel.selectedIndex];
+  if (!q) {
+    mapsAviso.textContent = 'Digite seu endereço (rua, bairro ou cidade).';
+    resultado.textContent = '';
+    zapLink.style.display = 'none';
+    return;
+  }
+  mapsBtn.disabled = true;
+  mapsAviso.textContent = 'Buscando seu endereço e calculando o deslocamento...';
+  zapLink.style.display = 'none';
+  rotaLink.style.display = 'none';
+  try {
+    const geo = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=br&q=' + encodeURIComponent(q + ', Pernambuco, Brasil'), {signal: AbortSignal.timeout(8000)});
+    const lugares = await geo.json();
+    if (!lugares || !lugares.length) throw new Error('sem_endereco');
+    const tiposPreferidos = ['city','town','village','suburb','neighbourhood','hamlet','quarter','district'];
+    const lugar = lugares.find(l => tiposPreferidos.includes(l.type) && pontoValido(parseFloat(l.lat), parseFloat(l.lon)))
+      || lugares.find(l => pontoValido(parseFloat(l.lat), parseFloat(l.lon)));
+    if (!lugar) throw new Error('fora_regiao');
+    const destino = { lat: parseFloat(lugar.lat), lon: parseFloat(lugar.lon) };
+    const straight = kmReta(BASE, destino);
+    let km = null;
+    try {
+      const rota = await fetch('https://router.project-osrm.org/route/v1/driving/' + BASE.lng + ',' + BASE.lat + ';' + destino.lon + ',' + destino.lat + '?overview=false', {signal: AbortSignal.timeout(8000)});
+      const rotaDados = await rota.json();
+      const d = (rotaDados.routes && rotaDados.routes.length) ? rotaDados.routes[0].distance / 1000 : null;
+      if (d !== null && d <= straight * 2.6 + 2) km = Math.round(d * 10) / 10;
+    } catch (e) { km = null; }
+    if (km === null || !isFinite(km)) km = Math.round(straight * 1.3 * 10) / 10;
+    fecharAgendamento(opt.dataset.nome, parseFloat(opt.value), km, q);
+    mapsAviso.textContent = 'Endereço localizado. Distância aproximada: ' + String(km).replace('.', ',') + ' km. Confira a rota no Google Maps.';
+    rotaLink.href = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(BASE.texto) + '&destination=' + encodeURIComponent(q) + '&travelmode=driving';
+    rotaLink.style.display = 'inline-block';
+  } catch (err) {
+    resultado.textContent = '';
+    mapsAviso.textContent = 'Não conferi esse endereço por aqui. Me chame no WhatsApp com o endereço que confirmamos o valor, ou abra a rota no Google Maps.';
+    rotaLink.href = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(BASE.texto) + '&destination=' + encodeURIComponent(q) + '&travelmode=driving';
+    rotaLink.style.display = 'inline-block';
+  } finally {
+    mapsBtn.disabled = false;
+  }
+});
+endInput.addEventListener('keydown', e => { if (e.key === 'Enter') mapsBtn.click(); });
+document.querySelectorAll('.plano').forEach(card => {
+  const cx = card.querySelector('.concordo-cx');
+  const btn = card.querySelector('.cadastro-plano');
+  const aviso = document.querySelector('.condicoes .aviso-concordo');
+  if (!cx || !btn) return;
+  const atualiza = () => btn.classList.toggle('liberado', cx.checked);
+  cx.addEventListener('change', atualiza);
+  btn.addEventListener('click', () => {
+    if (!cx.checked) {
+      cx.focus();
+      if (aviso) aviso.textContent = 'Marque a concordância com a regra de cancelamento antes de fazer o pré-cadastro.';
+      return;
+    }
+    if (aviso) aviso.textContent = '';
+    const select = document.querySelector('#form-cadastro select[name=plano]');
+    if (select) {
+      [...select.options].forEach(o => { o.selected = o.value.startsWith(btn.dataset.plano + '|'); });
+    }
+    const form = document.getElementById('form-cadastro');
+    const ok = document.getElementById('cadastro-ok');
+    form.style.display = '';
+    ok.classList.add('cadastro-oculto');
+    document.getElementById('cadastro').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    form.querySelector('input[name=nome]').focus();
+  });
+  atualiza();
+});
+
+const formCad = document.getElementById('form-cadastro');
+const cadErro = document.getElementById('cadastro-erro');
+const cadZapLink = document.getElementById('cadastro-zap');
+const cadPermitir = document.getElementById('cad-permitir');
+const sanitiza = v => String(v).replace(/[<>]/g, '');
+try {
+  const salvas = JSON.parse(localStorage.getItem('draytortz-cadastros') || '[]');
+  const ult = salvas[salvas.length - 1];
+  if (ult) {
+    formCad.nome.value = ult.nome || '';
+    formCad.telefone.value = ult.telefone || '';
+    formCad.endereco.value = ult.endereco || '';
+    [...formCad.plano.options].forEach(o => { o.selected = (o.value === ult.plano); });
+    cadPermitir.checked = true;
+  }
+} catch (err) { }
+formCad.addEventListener('submit', e => {
+  e.preventDefault();
+  const nome = formCad.nome.value.trim();
+  const tel = formCad.telefone.value.trim();
+  const end = formCad.endereco.value.trim();
+  const plano = formCad.plano.value;
+  if (!nome || !tel || !end) {
+    cadErro.textContent = 'Preencha nome, telefone e endereço para concluir o pré-cadastro.';
+    return;
+  }
+  cadErro.textContent = '';
+  const registro = { nome, telefone: tel, endereco: end, plano, data: new Date().toLocaleString('pt-BR') };
+  if (cadPermitir && cadPermitir.checked) {
+    let lista = [];
+    try { lista = JSON.parse(localStorage.getItem('draytortz-cadastros') || '[]'); } catch (err) { lista = []; }
+    lista.push(registro);
+    try { localStorage.setItem('draytortz-cadastros', JSON.stringify(lista)); } catch (err) { }
+  }
+  const [planoNome, planoPreco] = plano.split('|');
+  document.getElementById('cadastro-resumo').innerHTML =
+    '<strong>Nome:</strong> ' + sanitiza(nome) + '<br>' +
+    '<strong>Telefone:</strong> ' + sanitiza(tel) + '<br>' +
+    '<strong>Endereço:</strong> ' + sanitiza(end) + '<br>' +
+    '<strong>Plano:</strong> ' + sanitiza(planoNome) + ' — ' + sanitiza(planoPreco) + '<br>' +
+    '<strong>Data:</strong> ' + registro.data;
+  cadZapLink.href = 'https://wa.me/5581981941944?text=' + encodeURIComponent(
+    'Olá, Draytortz! Meu pré-cadastro de assinante (sem sinal) foi concluído no site.\n' +
+    'Nome: ' + nome + '\nTelefone: ' + tel + '\nEndereço: ' + end + '\n' +
+    'Plano: ' + planoNome + ' (' + planoPreco + ')\n' +
+    'Concordo com a regra: cancelamento com aviso de 12h e valores já pagos não reembolsados.');
+  setTimeout(() => {
+    try { window.open(cadZapLink.href, '_blank', 'noopener'); } catch (err) { cadZapLink.style.display = 'inline-block'; }
+  }, 700);
+  formCad.style.display = 'none';
+  document.getElementById('cadastro-ok').classList.remove('cadastro-oculto');
+  document.getElementById('cadastro-ok').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+document.getElementById('cadastro-novo').addEventListener('click', () => {
+  formCad.reset();
+  formCad.style.display = '';
+  document.getElementById('cadastro-ok').classList.add('cadastro-oculto');
+  document.getElementById('cadastro').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
 </script>
 <!-- Visual in this file was generated with Microsoft Copilot. -->
 </body>
