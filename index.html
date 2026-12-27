@@ -384,6 +384,13 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
   #rota-linha,.mapa-embutido .pulso,.mapa-embutido .ponto-bairro{animation:none}
 }
 </style>
+
+<style id="mapa-corrigido">
+.google-rota .miniatura-mapa{display:none!important}
+.mapa-embutido{z-index:2}
+.mapa-dica,.mapa-zoom{z-index:3}
+#rota-auto{animation:rota-correndo 1.1s linear infinite}
+</style>
 </head>
 <body>
 <a class="pular" href="#catalogos">Pular para os catálogos</a>
@@ -508,13 +515,14 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
 <text x="95" y="80" font-size="20">Alberto Maia</text>
 <text x="700" y="95" font-size="20">Tabatinga</text>
 </g>
+<line id="rota-auto" x1="370" y1="212" x2="370" y2="212" stroke="#c9a24b" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 13" style="display:none"/>
+<circle class="pulso" id="pulso-auto" cx="370" cy="212" r="14" style="display:none"/>
 <line id="rota-linha" x1="370" y1="212" x2="370" y2="212" stroke="#c9a24b" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14" style="display:none"/>
 <circle class="pulso" cx="370" cy="212" r="14"/><circle class="pulso atrasado" cx="370" cy="212" r="14"/><circle cx="370" cy="212" r="14" fill="#c0392b" stroke="#fff" stroke-width="5"/>
 <circle class="pulso" id="destino-pulso" cx="370" cy="212" r="14" style="display:none"/><circle id="destino-pino" cx="370" cy="212" r="14" fill="#17120d" stroke="#c9a24b" stroke-width="5" style="display:none"/>
 </svg>
 <div class="mapa-dica" id="mapa-dica">Toque num bairro ou ponto do mapa</div>
 <div class="mapa-zoom"><button id="mapa-mais" type="button" aria-label="Aproximar o mapa">+</button><button id="mapa-menos" type="button" aria-label="Afastar o mapa">−</button></div>
-<div class="miniatura-mapa" aria-hidden="true"><img alt="" src="https://tile.openstreetmap.org/14/6598/8557.png"><img alt="" src="https://tile.openstreetmap.org/14/6599/8557.png"><img alt="" src="https://tile.openstreetmap.org/14/6600/8557.png"><img alt="" src="https://tile.openstreetmap.org/14/6598/8558.png"><img alt="" src="https://tile.openstreetmap.org/14/6599/8558.png"><img alt="" src="https://tile.openstreetmap.org/14/6600/8558.png"><img alt="" src="https://tile.openstreetmap.org/14/6598/8559.png"><img alt="" src="https://tile.openstreetmap.org/14/6599/8559.png"><img alt="" src="https://tile.openstreetmap.org/14/6600/8559.png"><span class="miniatura-pino"></span></div>
 </div>
 <div aria-live="polite" class="resultado-dist" id="resultado-dist"><p>Informe seu endereço para ver a distância e o valor do deslocamento.</p></div>
 <div class="map-actions">
@@ -1420,7 +1428,13 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
   let ultimoToque = 0;
   let aceso = null;
   ['pointerdown', 'pointermove'].forEach(tipo =>
-    svg.addEventListener(tipo, () => { ultimoToque = Date.now(); }, { passive: true }));
+    svg.addEventListener(tipo, () => {
+      ultimoToque = Date.now();
+      const rotaAuto = document.getElementById('rota-auto');
+      const pulsoAuto = document.getElementById('pulso-auto');
+      if (rotaAuto) rotaAuto.style.display = 'none';
+      if (pulsoAuto) pulsoAuto.style.display = 'none';
+    }, { passive: true }));
 
   setInterval(() => {
     if (document.hidden) return;
@@ -1433,6 +1447,16 @@ body>*:not(#fundo-vivo-canvas){position:relative;z-index:1}
     indice++;
     aceso.classList.add('acesso');
     aceso.setAttribute('r', 12);
+    const rotaAuto = document.getElementById('rota-auto');
+    const pulsoAuto = document.getElementById('pulso-auto');
+    if (rotaAuto && pulsoAuto) {
+      rotaAuto.setAttribute('x2', aceso.getAttribute('cx'));
+      rotaAuto.setAttribute('y2', aceso.getAttribute('cy'));
+      rotaAuto.style.display = '';
+      pulsoAuto.setAttribute('cx', aceso.getAttribute('cx'));
+      pulsoAuto.setAttribute('cy', aceso.getAttribute('cy'));
+      pulsoAuto.style.display = '';
+    }
     const nome = aceso.querySelector('title')?.textContent;
     if (dica && nome) dica.textContent = 'Atendo em ' + nome + ' — toque para calcular';
   }, 1600);
